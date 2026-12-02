@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { useAuth } from "./useAuth";
 import { SomContext, type EstadoSom, type SomContextData } from "./somContext";
 import {
+  DURACAO_GRATUITA_MAX_MIN,
   DURACAO_PADRAO_MINUTOS,
   SOM_INICIAL,
   SONS_GRATUITOS,
@@ -29,7 +30,7 @@ export function SomProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoSom>("parado");
   const [iniciando, setIniciando] = useState(false);
   const [volume, setVolume] = useState(VOLUME_PADRAO);
-  const [duracaoMin, setDuracaoMin] = useState<number | null>(DURACAO_PADRAO_MINUTOS);
+  const [duracaoEscolhida, setDuracaoEscolhida] = useState<number | null>(DURACAO_PADRAO_MINUTOS);
   const [ciclo, setCiclo] = useState(0);
 
   // Gratuito: uma amostra por categoria. Limite de interface (os sons são gerados no navegador).
@@ -40,6 +41,14 @@ export function SomProvider({ children }: { children: ReactNode }) {
   );
   // se o plano mudou e o som escolhido ficou bloqueado, volta ao som inicial
   const somId = somLiberado(somEscolhido) ? somEscolhido : SOM_INICIAL;
+
+  // Gratuito: até 20 min. Mais que isso (30, 60 e sem limite) é Premium.
+  const duracaoLiberada = useCallback(
+    (minutos: number | null) => todosLiberados || (minutos !== null && minutos <= DURACAO_GRATUITA_MAX_MIN),
+    [todosLiberados],
+  );
+  // se o plano acabou e a duração escolhida ficou bloqueada, volta ao padrão
+  const duracaoMin = duracaoLiberada(duracaoEscolhida) ? duracaoEscolhida : DURACAO_PADRAO_MINUTOS;
 
   const aoTerminar = useCallback(() => {
     encerrar();
@@ -114,12 +123,12 @@ export function SomProvider({ children }: { children: ReactNode }) {
 
   const escolherDuracao = useCallback(
     (minutos: number | null) => {
-      if (estado === "tocando") return;
-      setDuracaoMin(minutos);
+      if (estado === "tocando" || !duracaoLiberada(minutos)) return;
+      setDuracaoEscolhida(minutos);
       redefinir((minutos ?? DURACAO_PADRAO_MINUTOS) * MS_POR_MINUTO);
       setEstado("parado");
     },
-    [estado, redefinir],
+    [estado, redefinir, duracaoLiberada],
   );
 
   const mudarVolume = useCallback(
@@ -139,6 +148,7 @@ export function SomProvider({ children }: { children: ReactNode }) {
       iniciando,
       volume,
       duracaoMin,
+      duracaoLiberada,
       restanteMs: timer.restanteMs,
       ciclo,
       somLiberado,
@@ -156,6 +166,7 @@ export function SomProvider({ children }: { children: ReactNode }) {
       iniciando,
       volume,
       duracaoMin,
+      duracaoLiberada,
       timer.restanteMs,
       ciclo,
       somLiberado,

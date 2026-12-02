@@ -159,3 +159,14 @@
 .guia-enfermeiro .guia-enviar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .guia-cartao .erro-api { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .guia-cartao .erro-api p { margin: 0; color: inherit; }
+
+/* itens de contato direto com o enfermeiro (plano Paciente) ganham destaque */
+.beneficio.enfermeiro {
+  margin: 0 -10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--verde-suave);
+  color: var(--marrom);
+  font-weight: 500;
+}
+.beneficio.enfermeiro .beneficio-marca { color: var(--verde); }

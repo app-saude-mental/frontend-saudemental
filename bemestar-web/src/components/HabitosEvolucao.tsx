@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from "react";
-import { Check, ChevronLeft, ChevronRight, Minus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Check, ChevronLeft, ChevronRight, Lock, Minus } from "lucide-react";
+import { useAuth } from "../contexts/useAuth";
 import { useHistoricoHabitos } from "../hooks/useHabitos";
 import { getErrorMessage } from "../services/apiError";
 import type { HabitosDia } from "../types/habito";
@@ -48,6 +50,9 @@ function sequencia(dias: HabitosDia[]) {
 
 export default function HabitosEvolucao() {
   const hoje = hojeISO();
+  const navigate = useNavigate();
+  const { pode } = useAuth();
+  const completa = pode("EVOLUCAO_COMPLETA"); // 30 dias é Premium (o back também confere)
   const [dias, setDias] = useState<number>(7);
   const [ate, setAte] = useState(hoje);
   const [diaAberto, setDiaAberto] = useState<string | null>(null);
@@ -89,17 +94,30 @@ export default function HabitosEvolucao() {
     <div className="evolucao" aria-busy={isFetching}>
       <div className="evolucao-controles">
         <div className="evolucao-periodos" role="group" aria-label="Período">
-          {PERIODOS.map((p) => (
-            <button
-              key={p.dias}
-              type="button"
-              className="evolucao-periodo"
-              aria-pressed={dias === p.dias}
-              onClick={() => mudarPeriodo(p.dias)}
-            >
-              {p.rotulo}
-            </button>
-          ))}
+          {PERIODOS.map((p) =>
+            p.dias > 7 && !completa ? (
+              <button
+                key={p.dias}
+                type="button"
+                className="evolucao-periodo bloqueado"
+                title="Disponível no Premium"
+                aria-label={`${p.rotulo} (disponível no Premium)`}
+                onClick={() => navigate("/planos")}
+              >
+                <Lock size={13} aria-hidden="true" /> {p.rotulo}
+              </button>
+            ) : (
+              <button
+                key={p.dias}
+                type="button"
+                className="evolucao-periodo"
+                aria-pressed={dias === p.dias}
+                onClick={() => mudarPeriodo(p.dias)}
+              >
+                {p.rotulo}
+              </button>
+            ),
+          )}
         </div>
 
         <div className="evolucao-navegar">

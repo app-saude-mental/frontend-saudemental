@@ -14,6 +14,7 @@ export const PLANO_DO_RECURSO: Partial<Record<Recurso, string>> = {
   DUVIDAS: "Premium Paciente",
   ORIENTACOES: "Premium Paciente",
   SONS_COMPLETOS: "Premium",
+  EVOLUCAO_COMPLETA: "Premium",
 };
 
 // "vence em 18/12/2026, faltam 30 dias" / "vence hoje"

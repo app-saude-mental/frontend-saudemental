@@ -13,7 +13,8 @@ import { ROTULO_STATUS, nomeDoPlano, textoVigencia } from "../utils/plano";
 import "../styles/planos.css";
 
 function formatarValor(valor: string | null | undefined): string | null {
-  return valor ? valor.replace(".", ",") : null;
+  // "20.00" -> "20"; "19.90" -> "19,90"
+  return valor ? valor.replace(/\.00$/, "").replace(".", ",") : null;
 }
 
 export default function Planos() {
@@ -97,7 +98,7 @@ export default function Planos() {
       <div className="planos-grid">
         <PlanoCard
           nome="Gratuito"
-          subtitulo="O essencial para cuidar de você todos os dias."
+          subtitulo="O essencial para cuidar de você, com ajuda sempre à mão."
           preco="0"
           icone={<Sprout size={22} />}
           beneficios={itensDoPlano("gratuito")}
@@ -109,8 +110,8 @@ export default function Planos() {
 
         <PlanoCard
           nome="Premium Assinante"
-          subtitulo="Todos os sons para meditar, dormir e focar, e a organização dos seus medicamentos."
-          preco={valor("ASSINANTE") ?? "30"}
+          subtitulo="Todos os sons, evolução de 30 dias e seus remédios organizados."
+          preco={valor("ASSINANTE") ?? "20"}
           icone={<Crown size={22} />}
           beneficios={itensDoPlano("assinante")}
           atual={contratado === "ASSINANTE"}
@@ -123,7 +124,7 @@ export default function Planos() {
 
         <PlanoCard
           nome="Premium Paciente"
-          subtitulo="Tudo do app, com contato direto e orientações do enfermeiro."
+          subtitulo="Tudo do Premium, com o enfermeiro por perto: dúvidas, orientações e acompanhamento."
           preco={valor("PACIENTE")}
           semPreco="Valor definido na consulta com o enfermeiro"
           destaque

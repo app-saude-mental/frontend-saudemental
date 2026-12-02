@@ -7,6 +7,7 @@ export type PlanoPremium = "ASSINANTE" | "PACIENTE";
 export type StatusPlano = "ATIVO" | "SUSPENSO" | "VENCIDO" | "CANCELADO";
 export type Recurso =
   | "SONS_COMPLETOS"
+  | "EVOLUCAO_COMPLETA"
   | "DIARIO"
   | "HABITOS"
   | "DICAS_GERAIS"

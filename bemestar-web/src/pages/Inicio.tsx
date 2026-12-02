@@ -7,6 +7,8 @@ import { useSom } from "../contexts/useSom";
 import { fraseDeHoje } from "../data/frases";
 import { HUMORES, buscarHumor } from "../data/humores";
 import { infoDoSom } from "../data/sonsNatureza";
+import { usePagamento } from "../hooks/useAssinatura";
+import { useDicas } from "../hooks/useDicas";
 import { useDiarios } from "../hooks/useDiarios";
 import { useHabitosDoDia } from "../hooks/useHabitos";
 import { useMedicamentos } from "../hooks/useMedicamentos";
@@ -41,6 +43,15 @@ export default function InicioPage() {
   const temMedicamentos = pode("MEDICAMENTOS");
   const temDuvidas = pode("DUVIDAS");
   const gratuito = usuario?.planoEfetivo.tipo === "GRATUITO";
+
+  // Premium Paciente: a orientação mais recente do enfermeiro aparece no cartão dele
+  const orientacoes = useDicas(pode("ORIENTACOES"));
+  const ultimaOrientacao = orientacoes.data?.[0] ?? null;
+  // preço do Assinante vem do back (VALOR_ASSINANTE); só é buscado para quem está no Gratuito
+  const pagamento = usePagamento(gratuito);
+  const precoAssinante = gratuito
+    ? pagamento.data?.planos.find((p) => p.plano === "ASSINANTE")?.valor?.replace(/\.00$/, "").replace(".", ",") ?? null
+    : null;
 
   const habitos = useHabitosDoDia(hojeISO());
   const diarios = useDiarios(0);
@@ -235,6 +246,11 @@ export default function InicioPage() {
             </span>
             <p className="bloco-destaque">Tem alguma dúvida?</p>
             <span className="bloco-texto">Envie por aqui, com foto ou documento se precisar.</span>
+            {ultimaOrientacao && (
+              <span className="bloco-texto bloco-orientacao">
+                Orientação mais recente: <strong>{ultimaOrientacao.titulo}</strong>
+              </span>
+            )}
             <span className="bloco-acao">
               Enviar dúvida <ArrowUpRight size={16} aria-hidden="true" />
             </span>
@@ -247,7 +263,10 @@ export default function InicioPage() {
               <Crown size={16} aria-hidden="true" /> Premium
             </span>
             <p className="bloco-destaque">Mais cuidado, no seu ritmo.</p>
-            <span className="bloco-texto">Todos os sons, seus remédios organizados e contato direto com o enfermeiro.</span>
+            <span className="bloco-texto">
+              Todos os 22 sons, evolução de 30 dias e remédios organizados{precoAssinante ? `, por R$ ${precoAssinante}/mês` : ""}.
+              Se já fez a consulta, o plano Paciente traz o enfermeiro para dentro do app.
+            </span>
             <span className="bloco-acao">
               Conhecer os planos <ArrowRight size={16} aria-hidden="true" />
             </span>

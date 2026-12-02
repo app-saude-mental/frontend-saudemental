@@ -12,6 +12,7 @@ export interface SomContextData {
   iniciando: boolean;
   volume: number;
   duracaoMin: number | null; // null = sem limite
+  duracaoLiberada: (minutos: number | null) => boolean; // o plano permite esta duração?
   restanteMs: number;
   ciclo: number; // muda a cada início/retomada (reinicia a animação de respiração em fase)
   somLiberado: (id: SomId) => boolean;

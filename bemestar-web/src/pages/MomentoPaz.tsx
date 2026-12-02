@@ -214,18 +214,34 @@ export default function MomentoPazPage() {
             Duração
           </p>
           <div className="paz-chips" role="group" aria-labelledby="paz-duracao-rotulo">
-            {DURACOES_MINUTOS.map((minutos) => (
-              <button
-                key={minutos ?? "livre"}
-                type="button"
-                className="paz-chip"
-                aria-pressed={minutos === duracaoMin}
-                disabled={tocando}
-                onClick={() => escolherDuracao(minutos)}
-              >
-                {minutos === null ? "Sem limite" : `${minutos} min`}
-              </button>
-            ))}
+            {DURACOES_MINUTOS.map((minutos) => {
+              const rotuloMin = minutos === null ? "Sem limite" : `${minutos} min`;
+              return som.duracaoLiberada(minutos) ? (
+                <button
+                  key={minutos ?? "livre"}
+                  type="button"
+                  className="paz-chip"
+                  aria-pressed={minutos === duracaoMin}
+                  disabled={tocando}
+                  onClick={() => escolherDuracao(minutos)}
+                >
+                  {rotuloMin}
+                </button>
+              ) : (
+                // fora do plano: visível, com cadeado, leva a /planos
+                <button
+                  key={minutos ?? "livre"}
+                  type="button"
+                  className="paz-chip bloqueado"
+                  aria-label={`${rotuloMin} (disponível no Premium)`}
+                  title="Disponível no Premium"
+                  onClick={() => navigate("/planos")}
+                >
+                  <Lock size={13} aria-hidden="true" />
+                  {rotuloMin}
+                </button>
+              );
+            })}
           </div>
           {tocando && <p className="paz-ajuda">Pause para mudar a duração.</p>}
         </div>

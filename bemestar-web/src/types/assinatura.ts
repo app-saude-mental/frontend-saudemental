@@ -7,7 +7,7 @@ export type StatusSolicitacao = "PENDENTE" | "ATENDIDA" | "RECUSADA";
 // GET /assinatura/pagamento (dados vindos da configuração do servidor)
 export interface PagamentoInfo {
   chavePix: string; // único meio de pagamento: chave PIX (sem copia e cola)
-  planos: { plano: PlanoPremium; valor: string | null }[]; // valor: "30.00"; null = combinado na consulta
+  planos: { plano: PlanoPremium; valor: string | null }[]; // valor: "20.00"; null = combinado na consulta
   contatoEnfermeiro: string | null;
   duracaoDias: number;
 }
