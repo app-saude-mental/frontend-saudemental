@@ -120,9 +120,18 @@ export function categoriaDoSom(id: SomId): CategoriaId {
 
 export const SOM_INICIAL: SomId = "chuva";
 
-// Plano Gratuito: uma amostra de cada categoria. Os demais exigem o recurso SONS_COMPLETOS.
+// Plano Gratuito: 2 sons de cada categoria (10 no total). Os demais (22 no total) exigem SONS_COMPLETOS.
 // Limite apenas de interface: os sons são gerados no navegador, sem passar pelo servidor.
-export const SONS_GRATUITOS: SomId[] = ["chuva", "mar", "tigelas", "chuvaLenta", "piano", "ruidoMarrom"];
+export const SONS_GRATUITOS: SomId[] = [
+  "chuva", "mar", // natureza
+  "tigelas", "sinos", // meditar
+  "chuvaLenta", "marromProfundo", // dormir
+  "piano", "fluxo", // concentração
+  "ruidoMarrom", "ruidoRosa", // ruído sensorial
+];
+
+// Temporizador: o Gratuito vai até 20 min; 30 min, 60 min e "sem limite" são Premium (SONS_COMPLETOS).
+export const DURACAO_GRATUITA_MAX_MIN = 20;
 
 // null = sem limite (para deixar tocando enquanto navega ou para dormir)
 export const DURACOES_MINUTOS: (number | null)[] = [5, 10, 15, 20, 30, 60, null];

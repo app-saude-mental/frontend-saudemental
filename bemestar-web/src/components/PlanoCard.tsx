@@ -5,6 +5,7 @@ interface ItemBeneficio {
   texto: string;
   incluso: boolean;
   detalhe?: string; // ex.: "2 sons"
+  enfermeiro?: boolean; // interação direta com o enfermeiro (fica em destaque)
 }
 
 interface PlanoCardProps {
@@ -40,7 +41,7 @@ export default function PlanoCard({
 }: PlanoCardProps) {
   return (
     <article className={`plano-card ${destaque ? "destaque" : ""} ${atual ? "atual" : ""}`}>
-      {destaque && <span className="plano-fita">Acompanhamento</span>}
+      {destaque && <span className="plano-fita">Com o enfermeiro</span>}
 
       <div className="plano-cabecalho">
         <span className="plano-icone">{icone}</span>
@@ -77,7 +78,7 @@ export default function PlanoCard({
 
       <ul className="beneficios">
         {beneficios.map((b) => (
-          <li key={b.texto} className={`beneficio ${b.incluso ? "" : "indisponivel"}`}>
+          <li key={b.texto} className={`beneficio ${b.incluso ? "" : "indisponivel"} ${b.enfermeiro ? "enfermeiro" : ""}`}>
             <span className="beneficio-marca" aria-hidden="true">
               {b.incluso ? <Check size={14} /> : <X size={14} />}
             </span>

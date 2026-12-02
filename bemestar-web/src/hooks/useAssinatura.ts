@@ -9,10 +9,11 @@ import { CHAVE_USUARIO_ATUAL } from "./usePerfil";
 
 const CHAVE_MINHA = ["assinatura", "minha"] as const;
 
-export function usePagamento() {
+export function usePagamento(habilitado = true) {
   return useQuery({
     queryKey: ["assinatura", "pagamento"],
     queryFn: buscarPagamento,
+    enabled: habilitado,
     retry: false, // 503 = não configurado: não adianta repetir
     staleTime: 10 * 60_000,
   });

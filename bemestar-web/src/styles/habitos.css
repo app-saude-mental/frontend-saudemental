@@ -244,3 +244,7 @@
 @media (prefers-reduced-motion: reduce) {
   .evolucao-dia { transition: none; }
 }
+
+/* período da evolução fora do plano: visível, com cadeado, leva a /planos */
+.evolucao-periodo.bloqueado { display: inline-flex; align-items: center; gap: 6px; border-style: dashed; color: var(--suave-2); }
+.evolucao-periodo.bloqueado:hover { border-color: var(--verde); color: var(--verde-escuro); }

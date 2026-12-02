@@ -311,3 +311,6 @@ a.bloco:hover .bloco-acao svg,
   .bloco, .inicio-humor { transition: none; }
   .bloco-som.tocando .som-ondas span { animation: none; }
 }
+
+.bloco-orientacao { margin-top: 2px; }
+.bloco-orientacao strong { color: var(--marrom); font-weight: 600; }

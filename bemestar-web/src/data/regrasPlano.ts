@@ -11,7 +11,7 @@ export const REGRAS_PLANO = {
   titulo: "Como funciona o plano Premium",
   itens: [
     "O plano é mensal: vale por 30 dias a partir da liberação pelo enfermeiro.",
-    "Premium Assinante: R$ 30 por mês. Premium Paciente: valor combinado na consulta com o enfermeiro.",
+    "Premium Assinante: R$ 20 por mês. Premium Paciente: valor combinado na consulta particular com o enfermeiro.",
     "O pagamento é feito por PIX, na chave mostrada no app. Depois, avise o enfermeiro pelo app ou pelo WhatsApp.",
     "O enfermeiro confere se o PIX caiu e libera o seu plano. A liberação não é imediata.",
     "Não pedimos dados bancários nem comprovante.",
@@ -21,7 +21,7 @@ export const REGRAS_PLANO = {
     "Depois desse prazo, o plano segue até o vencimento, sem reembolso proporcional, e não renova sozinho.",
   ],
   paciente:
-    "O Premium Paciente inclui o acompanhamento do enfermeiro. O valor é combinado na consulta com ele; depois é só pagar pelo PIX e avisar.",
+    "O Premium Paciente é para quem fez a consulta particular com o enfermeiro e inclui o acompanhamento dele dentro do app. O valor é combinado na consulta; depois é só pagar pelo PIX e avisar.",
   confirmacao: "Li e entendi como funciona o plano, inclusive o direito de arrependimento.",
 } as const;
 
@@ -51,34 +51,38 @@ export const DETALHES_PLANO = {
   gratuito: {
     titulo: "Plano Gratuito",
     resumo:
-      "Este é o plano padrão de quem cria uma conta. Ele reúne o essencial para cuidar de você no dia a dia, com algumas atividades limitadas.",
+      "O plano de quem cria a conta. Reúne o essencial para cuidar de você no dia a dia, sem custo e sem prazo para acabar.",
     itens: [
-      "Momento de paz com 6 sons: um de cada tipo (natureza, meditar, dormir, concentração e ruído sensorial).",
-      "Diário de emoções e humor.",
-      "Checklist diário de hábitos.",
-      "Dicas gerais de saúde mental.",
+      "Diário de emoções e humor, só seu: nem o enfermeiro tem acesso.",
+      "Hábitos do dia, com a evolução dos últimos 7 dias.",
+      "10 sons para acalmar, dormir e focar (2 de cada tipo), que continuam tocando enquanto você usa o app, por até 20 minutos.",
+      "Dicas de saúde mental e o podcast do enfermeiro.",
+      "Botão \"Ajuda agora\" com CVV (188) e SAMU (192) sempre à mão.",
     ],
     rodape: "Sem custo e sem prazo para acabar.",
   },
   assinante: {
     titulo: "Premium Assinante",
     resumo:
-      "Para você que ainda não passou por uma consulta com o enfermeiro e quer ter acesso aos recursos premium.",
+      "Para quem quer ir além e ainda não fez a consulta com o enfermeiro: mais recursos para a sua rotina de cuidado.",
     itens: [
       "Tudo o que o plano Gratuito oferece.",
-      "Todos os 22 sons liberados: natureza, meditação, sono, concentração e ruído sensorial.",
-      "Organização dos seus medicamentos por horário do dia, para manter uma rotina em ordem.",
+      "Todos os 22 sons: natureza, meditação, sono, concentração e ruído sensorial.",
+      "Temporizador de 30 e 60 minutos ou sem limite, ótimo para dormir.",
+      "Evolução dos hábitos em 30 dias, para ver o seu progresso no mês.",
+      "Medicamentos organizados por horário do dia.",
     ],
-    rodape: "R$ 30 por mês, pago por PIX e liberado pelo enfermeiro.",
+    rodape: "R$ 20 por mês, pago por PIX e liberado pelo enfermeiro.",
   },
   paciente: {
     titulo: "Premium Paciente",
     resumo:
-      "Você adquire este plano depois de passar por uma consulta com o enfermeiro. Ele inclui tudo do app, e o diferencial é o contato direto com o enfermeiro.",
+      "Para quem fez a consulta particular com o enfermeiro. É o plano mais completo: tudo do app e o acompanhamento dele dentro do aplicativo.",
     itens: [
       "Tudo o que o Premium Assinante oferece.",
-      "Dúvidas respondidas diretamente pelo enfermeiro.",
-      "Um espaço de orientações de bem-estar, em que o enfermeiro acompanha você no dia a dia com base nos registros que ele pode ver: hábitos, medicamentos e dúvidas.",
+      "Dúvidas direto com o enfermeiro, com a resposta dele no app. Você pode anexar foto ou PDF, como exames e receitas.",
+      "Orientações personalizadas, escritas pelo enfermeiro só para você.",
+      "Acompanhamento: o enfermeiro vê seus hábitos, medicamentos e dúvidas para orientar você melhor. O seu diário continua só seu.",
     ],
     rodape:
       "O valor é combinado na consulta. Seu diário emocional continua visível só para você.",

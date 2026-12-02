@@ -8,16 +8,20 @@ export interface Beneficio {
   gratuito: Inclusao;
   assinante: Inclusao;
   paciente: Inclusao;
+  enfermeiro?: boolean; // interação direta com o enfermeiro (destacada no plano Paciente)
 }
 
 export const BENEFICIOS: Beneficio[] = [
-  { texto: "Sons para meditar, dormir e focar", gratuito: "6 sons", assinante: "22 sons", paciente: "22 sons" },
-  { texto: "Diário (emoções e humor)", gratuito: true, assinante: true, paciente: true },
-  { texto: "Hábitos (checklist diário)", gratuito: true, assinante: true, paciente: true },
-  { texto: "Dicas gerais de saúde mental", gratuito: true, assinante: true, paciente: true },
+  { texto: "Diário emocional privado", gratuito: true, assinante: true, paciente: true },
+  { texto: "Hábitos do dia", gratuito: true, assinante: true, paciente: true },
+  { texto: "Evolução dos hábitos", gratuito: "7 dias", assinante: "7 e 30 dias", paciente: "7 e 30 dias" },
+  { texto: "Sons para acalmar, dormir e focar", gratuito: "10 sons", assinante: "22 sons", paciente: "22 sons" },
+  { texto: "Temporizador do Momento de paz", gratuito: "até 20 min", assinante: "até 60 min ou sem limite", paciente: "até 60 min ou sem limite" },
+  { texto: "Dicas, podcast e botão \"Ajuda agora\"", gratuito: true, assinante: true, paciente: true },
   { texto: "Medicamentos organizados por horário", gratuito: false, assinante: true, paciente: true },
-  { texto: "Dúvidas com resposta do enfermeiro", gratuito: false, assinante: false, paciente: true },
-  { texto: "Orientações do seu enfermeiro", gratuito: false, assinante: false, paciente: true },
+  { texto: "Dúvidas respondidas pelo enfermeiro, com foto ou PDF", gratuito: false, assinante: false, paciente: true, enfermeiro: true },
+  { texto: "Orientações personalizadas do enfermeiro", gratuito: false, assinante: false, paciente: true, enfermeiro: true },
+  { texto: "Acompanhamento do enfermeiro (hábitos, remédios e dúvidas)", gratuito: false, assinante: false, paciente: true, enfermeiro: true },
 ];
 
 export function itensDoPlano(plano: "gratuito" | "assinante" | "paciente") {
@@ -27,6 +31,7 @@ export function itensDoPlano(plano: "gratuito" | "assinante" | "paciente") {
       texto: b.texto,
       incluso: valor !== false,
       detalhe: typeof valor === "string" ? valor : undefined,
+      enfermeiro: b.enfermeiro === true && valor !== false,
     };
   });
 }
