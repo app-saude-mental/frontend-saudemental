@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { diarioSchema, type DiarioFormData } from "../schemas/diarioSchemas";
@@ -17,7 +17,11 @@ interface DiarioFormProps {
 
 export default function DiarioForm({ editando, onFinalizar, humorInicial }: DiarioFormProps) {
   const salvar = useSalvarDiario();
+  const id = useId();
   const [erroApi, setErroApi] = useState<string | null>(null);
+  const [salvo, setSalvo] = useState(false);
+  // veio do Início com o humor escolhido: mostra só ele, com "trocar" (sem repetir o check-in)
+  const [trocando, setTrocando] = useState(!humorInicial);
 
   const {
     register,
@@ -31,13 +35,16 @@ export default function DiarioForm({ editando, onFinalizar, humorInicial }: Diar
   });
 
   const texto = useWatch({ control, name: "texto" }) ?? "";
-  const humorSelecionado = buscarHumor(useWatch({ control, name: "humor" }) ?? null);
+  const humor = buscarHumor(useWatch({ control, name: "humor" }) ?? null);
 
   async function onSubmit(dados: DiarioFormData) {
     setErroApi(null);
+    setSalvo(false);
     try {
       await salvar.mutateAsync({ id: editando?.id, dados });
       reset({ humor: "BEM", texto: "" });
+      setTrocando(true);
+      setSalvo(true);
       onFinalizar();
     } catch (error) {
       setErroApi(getErrorMessage(error));
@@ -45,59 +52,83 @@ export default function DiarioForm({ editando, onFinalizar, humorInicial }: Diar
   }
 
   return (
-    <form
-      className={`diario-form ${editando ? "editando" : ""}`}
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
-      <fieldset className="humor-card">
-        <legend className="sr-only">Como você está se sentindo</legend>
-        <div className="humor-lista">
+    <form className="formulario" onSubmit={handleSubmit(onSubmit)} noValidate>
+      {!trocando && humor && (
+        <p className="humor-escolhido">
+          <span className="selo neutro">
+            <span className="humor-ponto" style={{ backgroundColor: humor.cor }} aria-hidden="true" />
+            {humor.rotulo}
+          </span>
+          <button type="button" className="link" onClick={() => setTrocando(true)}>
+            trocar
+          </button>
+        </p>
+      )}
+      <fieldset className="humores" hidden={!trocando}>
+        <legend>Como você está se sentindo?</legend>
+        <div className="humores-opcoes">
           {HUMORES.map((h) => (
             <label key={h.valor} className="humor-opcao">
               <input type="radio" value={h.valor} {...register("humor")} />
-              <span className="humor-bolinha" style={{ backgroundColor: h.cor }} />
-              <span className="humor-rotulo">{h.rotulo}</span>
+              <span>
+                <span className="humor-ponto" style={{ backgroundColor: h.cor }} aria-hidden="true" />
+                {h.rotulo}
+              </span>
             </label>
           ))}
         </div>
         {errors.humor && (
-          <span className="erro-campo" role="alert">Selecione como você está se sentindo</span>
+          <span className="erro" role="alert">
+            Selecione como você está se sentindo
+          </span>
         )}
-        <p className="humor-frase" aria-live="polite">
-          {humorSelecionado?.frase}
-        </p>
       </fieldset>
+      {humor && (
+        <p className="humor-frase" aria-live="polite">
+          {humor.frase}
+        </p>
+      )}
 
-      <div className="texto-card">
-        <label htmlFor="texto" className="texto-titulo">
-          {editando ? "Editando sua entrada" : "Seu espaço para escrever"}
-        </label>
+      <div className="campo">
+        <label htmlFor={`${id}-texto`}>{editando ? "Texto da entrada" : "Seu espaço para escrever"}</label>
         <textarea
-          id="texto"
-          className={`diario-textarea ${errors.texto ? "invalido" : ""}`}
+          id={`${id}-texto`}
+          rows={7}
           placeholder="Escreva aqui, sem pressa. Ninguém vai julgar."
+          autoFocus={!!humorInicial}
+          aria-invalid={errors.texto ? true : undefined}
           {...register("texto")}
         />
-        {errors.texto && <span className="erro-campo" role="alert">{errors.texto.message}</span>}
-        <div className="texto-rodape">
-          <span className={`contador ${texto.length > LIMITE_TEXTO ? "estourou" : ""}`}>
-            {texto.length}/{LIMITE_TEXTO}
+        <span className={`contador ${texto.length > LIMITE_TEXTO ? "estourou" : ""}`}>
+          {texto.length}/{LIMITE_TEXTO}
+        </span>
+        {errors.texto && (
+          <span className="erro" role="alert">
+            {errors.texto.message}
           </span>
-        </div>
+        )}
       </div>
 
-      {erroApi && <p className="erro-api" role="alert">{erroApi}</p>}
+      {erroApi && (
+        <p className="erro" role="alert">
+          {erroApi}
+        </p>
+      )}
+      {salvo && texto.length === 0 && (
+        <p className="ok" role="status">
+          Salvo no seu diário.
+        </p>
+      )}
 
-      <div className="diario-acoes">
+      <div className="acoes">
+        <button type="submit" className="btn primario" disabled={isSubmitting}>
+          {isSubmitting ? "Salvando..." : editando ? "Salvar alterações" : "Salvar no meu diário"}
+        </button>
         {editando && (
-          <button type="button" className="btn-secundario" onClick={onFinalizar}>
+          <button type="button" className="btn" onClick={onFinalizar}>
             Cancelar
           </button>
         )}
-        <button type="submit" className="btn-principal diario-salvar" disabled={isSubmitting}>
-          {isSubmitting ? "Salvando..." : editando ? "Salvar alterações" : "Salvar no meu diário"}
-        </button>
       </div>
     </form>
   );

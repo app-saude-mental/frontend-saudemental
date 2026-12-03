@@ -30,3 +30,8 @@ export function textoVigencia(plano: PlanoEfetivo): string | null {
 export function nomeDoPlano(plano: PlanoEfetivo): string {
   return plano.nomeContratado ?? plano.nome;
 }
+
+// "20.00" -> "20"; "19.90" -> "19,90"
+export function formatarValor(valor: string | null | undefined): string | null {
+  return valor ? valor.replace(/\.00$/, "").replace(".", ",") : null;
+}

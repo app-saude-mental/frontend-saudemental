@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/useAuth";
 import { EVENTO_INSTALACAO, detectarPlataforma, estaInstalado, instalar, podeInstalar } from "../pwa/instalacao";
-import "../styles/instalar.css";
 
 type Aparelho = "android" | "iphone" | "computador";
 
@@ -295,7 +294,7 @@ export default function Instalar() {
         {!instalado && disponivel && (
           <section className="instalar-cartao instalar-rapido">
             <h2>Seu aparelho instala com um toque</h2>
-            <button type="button" className="btn-principal instalar-botao" onClick={aoInstalar}>
+            <button type="button" className="btn primario" onClick={aoInstalar}>
               <Download size={20} aria-hidden="true" /> Instalar agora
             </button>
             <p className="instalar-nota">Ou siga o passo a passo abaixo.</p>

@@ -77,11 +77,6 @@ export default function FormCadastro() {
   return (
     <>
       <form className="acesso-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <header className="acesso-form-topo sr-only">
-          <h1>Crie sua conta</h1>
-          <p>Leva menos de um minuto e é grátis.</p>
-        </header>
-
         {chegada?.aviso && (
           <p className="acesso-aviso" role="status">
             {chegada.aviso}
@@ -113,7 +108,7 @@ export default function FormCadastro() {
           erro={errors.email?.message}
           registro={register("email")}
         />
-        {/* senha e confirmação lado a lado no notebook (cabe sem rolar) */}
+        {/* senha e confirmação lado a lado (cabe sem rolar) */}
         <div className="acesso-par">
           <div className="acesso-par-item">
         <CampoAuth

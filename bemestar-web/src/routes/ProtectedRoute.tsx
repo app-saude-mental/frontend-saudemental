@@ -1,7 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
 import MarcaCarregando from "../components/MarcaCarregando";
-import "../styles/transicao.css";
 
 export default function ProtectedRoute() {
   const { autenticado, inicializando } = useAuth();

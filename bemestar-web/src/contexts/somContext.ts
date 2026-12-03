@@ -18,7 +18,7 @@ export interface SomContextData {
   somLiberado: (id: SomId) => boolean;
   alternar: () => Promise<void>; // começar / pausar / continuar
   parar: () => void;
-  escolherSom: (id: SomId) => void;
+  tocarSom: (id: SomId) => Promise<void>; // escolhe e toca; no som atual, pausa/continua
   escolherDuracao: (minutos: number | null) => void;
   mudarVolume: (valor: number) => void;
 }

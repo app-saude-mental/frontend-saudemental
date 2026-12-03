@@ -1,5 +1,5 @@
 import { useState } from "react";
-import ModalConfirmacao from "./ModalConfirmacao";
+import Confirmacao from "../../ui/Confirmacao";
 import { useAcaoPlano } from "../../hooks/useAdmin";
 import { getErrorMessage } from "../../services/apiError";
 import type { Perfil, PlanoEfetivo, PlanoPremium } from "../../types/auth";
@@ -25,10 +25,9 @@ function acoesDisponiveis(u: UsuarioAlvo): AcaoPlano[] {
   return ["ativar"];
 }
 
-export default function AcoesPlano({ usuario, compacto = false }: { usuario: UsuarioAlvo; compacto?: boolean }) {
+export default function AcoesPlano({ usuario }: { usuario: UsuarioAlvo }) {
   const acao = useAcaoPlano();
   const [aberta, setAberta] = useState<AcaoPlano | null>(null);
-  const [abertura, setAbertura] = useState(0); // troca a key do modal: formulário limpo a cada abertura
 
   const p = usuario.planoEfetivo;
   const vigente = (p.status === "ATIVO" || p.status === "SUSPENSO") && p.venceEm;
@@ -40,26 +39,26 @@ export default function AcoesPlano({ usuario, compacto = false }: { usuario: Usu
 
   const config: Record<AcaoPlano, { rotulo: string; titulo: string; descricao: string; perigo?: boolean }> = {
     ativar: {
-      rotulo: vigente ? "Reassinar" : "Ativar plano",
-      titulo: vigente ? `Reassinar — ${usuario.nome}` : `Ativar plano — ${usuario.nome}`,
+      rotulo: vigente ? "Renovar" : "Ativar plano",
+      titulo: vigente ? `Renovar: ${usuario.nome}` : `Ativar plano: ${usuario.nome}`,
       descricao: vigente
         ? `Soma 30 dias ao vencimento atual (${formatarData(p.venceEm)}). Confirme que o pagamento foi recebido.`
         : "O plano vale por 30 dias a partir de agora. Confirme que o pagamento foi recebido.",
     },
     suspender: {
       rotulo: "Suspender",
-      titulo: `Suspender — ${usuario.nome}`,
+      titulo: `Suspender: ${usuario.nome}`,
       descricao: "Os recursos premium ficam bloqueados na hora. A vigência continua contando e pode ser reativada.",
       perigo: true,
     },
     reativar: {
       rotulo: "Reativar",
-      titulo: `Reativar — ${usuario.nome}`,
+      titulo: `Reativar: ${usuario.nome}`,
       descricao: `Libera de novo os recursos premium até ${formatarData(p.venceEm)}.`,
     },
     cancelar: {
       rotulo: "Cancelar plano",
-      titulo: `Cancelar plano — ${usuario.nome}`,
+      titulo: `Cancelar plano: ${usuario.nome}`,
       descricao: "Volta ao plano Gratuito agora e encerra a vigência. Use quando o pagamento não ocorrer.",
       perigo: true,
     },
@@ -67,7 +66,6 @@ export default function AcoesPlano({ usuario, compacto = false }: { usuario: Usu
 
   function abrir(a: AcaoPlano) {
     acao.reset();
-    setAbertura((n) => n + 1);
     setAberta(a);
   }
 
@@ -80,23 +78,20 @@ export default function AcoesPlano({ usuario, compacto = false }: { usuario: Usu
   }
 
   return (
-    <div className={`adm-acoes ${compacto ? "compacto" : ""}`}>
+    <div className="acoes">
       {acoes.map((a) => (
         <button
           key={a}
           type="button"
-          className={`adm-acao ${config[a].perigo ? "perigo" : ""}`}
+          className={`btn ${config[a].perigo ? "perigo" : a === "ativar" || a === "reativar" ? "primario" : ""}`}
           onClick={() => abrir(a)}
-          aria-label={`${config[a].rotulo}: ${usuario.nome}`}
         >
           {config[a].rotulo}
         </button>
       ))}
 
       {aberta && (
-        <ModalConfirmacao
-          key={abertura}
-          aberto
+        <Confirmacao
           titulo={config[aberta].titulo}
           descricao={config[aberta].descricao}
           rotuloConfirmar={config[aberta].rotulo}

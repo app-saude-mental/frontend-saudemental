@@ -1,10 +1,11 @@
 import { useState } from "react";
-import ModalExclusao from "./ModalExclusao";
 import { useAuth } from "../contexts/useAuth";
 import { useTransicao } from "../contexts/useTransicao";
 import { useExcluirConta } from "../hooks/usePerfil";
 import { getErrorMessage } from "../services/apiError";
 import type { Usuario } from "../types/auth";
+import Confirmacao from "../ui/Confirmacao";
+import Secao from "../ui/Secao";
 
 export default function ExcluirConta({ usuario }: { usuario: Usuario }) {
   const excluir = useExcluirConta();
@@ -35,48 +36,39 @@ export default function ExcluirConta({ usuario }: { usuario: Usuario }) {
   }
 
   return (
-    <>
-      <h2>Excluir conta</h2>
-
+    <Secao titulo="Excluir conta">
       {ehAdmin ? (
-        <p>Contas de administrador não podem ser excluídas por aqui.</p>
+        <p className="nota">Contas de administrador não podem ser excluídas por aqui.</p>
       ) : (
         <>
-          <p>
-            Ao excluir sua conta, seus dados e todo o seu diário são apagados de forma permanente.
-            Essa ação não pode ser desfeita.
-          </p>
-          <button type="button" className="btn-excluir-conta" onClick={abrir}>
+          <p className="nota">Apaga seus dados e todo o seu diário de forma permanente.</p>
+          <button type="button" className="btn perigo" onClick={abrir}>
             Excluir minha conta
           </button>
         </>
       )}
 
-      <ModalExclusao
-        aberto={aberto}
-        titulo="Excluir sua conta?"
-        mensagem="Esta ação apaga sua conta e todo o seu diário para sempre."
-        rotuloConfirmar="Excluir minha conta"
-        rotuloCarregando="Excluindo..."
-        carregando={excluir.isPending}
-        confirmarDesabilitado={!confirmado}
-        onConfirmar={confirmar}
-        onCancelar={() => setAberto(false)}
-      >
-        <div className="modal-confirmacao">
-          <label htmlFor="confirmar-exclusao">
-            Para confirmar, digite <strong>EXCLUIR</strong>:
+      {aberto && (
+        <Confirmacao
+          titulo="Excluir sua conta?"
+          descricao="Esta ação apaga sua conta e todo o seu diário para sempre."
+          rotuloConfirmar="Excluir minha conta"
+          rotuloCarregando="Excluindo..."
+          perigo
+          carregando={excluir.isPending}
+          erro={erro}
+          confirmarDesabilitado={!confirmado}
+          onConfirmar={() => void confirmar()}
+          onCancelar={() => setAberto(false)}
+        >
+          <label className="campo">
+            <span>
+              Para confirmar, digite <strong>EXCLUIR</strong>
+            </span>
+            <input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} autoComplete="off" />
           </label>
-          <input
-            id="confirmar-exclusao"
-            className="modal-input"
-            value={confirmacao}
-            onChange={(e) => setConfirmacao(e.target.value)}
-            autoComplete="off"
-          />
-          {erro && <div className="erro-api" role="alert">{erro}</div>}
-        </div>
-      </ModalExclusao>
-    </>
+        </Confirmacao>
+      )}
+    </Secao>
   );
 }

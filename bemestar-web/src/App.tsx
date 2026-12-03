@@ -1,28 +1,24 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AuthShell from "./layouts/AuthShell";
 import AppLayout from "./layouts/AppLayout";
-import Planos from "./pages/Planos";
-import SerPremium from "./pages/SerPremium";
 import DiarioPage from "./pages/Diario";
-import PerfilPage from "./pages/Perfil";
-import ProtectedRoute from "./routes/ProtectedRoute";
-import RequerRecurso from "./routes/RequerRecurso";
+import EnfermeiroPage from "./pages/Enfermeiro";
 import HabitosPage from "./pages/Habitos";
-import MedicamentosPage from "./pages/Medicamentos";
-import DuvidasPage from "./pages/Duvidas";
-import MomentoPazPage from "./pages/MomentoPaz";
-import DicasPage from "./pages/Dicas";
-import RequerAdmin from "./routes/RequerAdmin";
-import Inicio from "./routes/Inicio";
 import InicioPage from "./pages/Inicio";
 import Instalar from "./pages/Instalar";
+import MomentoPazPage from "./pages/MomentoPaz";
+import PerfilPage from "./pages/Perfil";
+import Planos from "./pages/Planos";
+import SerPremium from "./pages/SerPremium";
+import Pendencias from "./pages/admin/Pendencias";
+import UsuarioDetalhe from "./pages/admin/UsuarioDetalhe";
+import Usuarios from "./pages/admin/Usuarios";
+import VisaoGeral from "./pages/admin/VisaoGeral";
+import Inicio from "./routes/Inicio";
 import LayoutInstalar from "./routes/LayoutInstalar";
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdminResumo from "./pages/admin/AdminResumo";
-import AdminUsuarios from "./pages/admin/AdminUsuarios";
-import AdminUsuarioDetalhe from "./pages/admin/AdminUsuarioDetalhe";
-import AdminDuvidas from "./pages/admin/AdminDuvidas";
-import AdminSolicitacoes from "./pages/admin/AdminSolicitacoes";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import RedirecionarPendencias from "./routes/RedirecionarPendencias";
+import RequerAdmin from "./routes/RequerAdmin";
 
 export default function App() {
   return (
@@ -41,32 +37,30 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Inicio />} />
           <Route path="/inicio" element={<InicioPage />} />
-          <Route path="/planos" element={<Planos />} />
-          <Route path="/planos/premium" element={<SerPremium />} />
           <Route path="/diario" element={<DiarioPage />} />
-          <Route path="/perfil" element={<PerfilPage />} />
           <Route path="/habitos" element={<HabitosPage />} />
           <Route path="/meditacao" element={<MomentoPazPage />} />
-          <Route path="/dicas" element={<DicasPage />} />
+          {/* cada seção confere o plano; o back também recusa com 403 */}
+          <Route path="/enfermeiro" element={<EnfermeiroPage />} />
+          <Route path="/perfil" element={<PerfilPage />} />
+          <Route path="/planos" element={<Planos />} />
+          <Route path="/planos/premium" element={<SerPremium />} />
 
-          {/* Premium Assinante e Paciente (o back também recusa com 403) */}
-          <Route element={<RequerRecurso recurso="MEDICAMENTOS" titulo="Medicamentos" />}>
-            <Route path="/medicamentos" element={<MedicamentosPage />} />
-          </Route>
-          {/* Só Premium Paciente */}
-          <Route element={<RequerRecurso recurso="DUVIDAS" titulo="Dúvidas com o enfermeiro" />}>
-            <Route path="/duvidas" element={<DuvidasPage />} />
-          </Route>
+          {/* endereços antigos */}
+          <Route path="/dicas" element={<Navigate to="/meditacao?secao=autocuidado" replace />} />
+          <Route path="/duvidas" element={<Navigate to="/enfermeiro?secao=duvidas" replace />} />
+          <Route path="/medicamentos" element={<Navigate to="/enfermeiro?secao=medicamentos" replace />} />
 
           {/* Painel do enfermeiro (o back exige ADMIN em /admin/**) */}
           <Route element={<RequerAdmin />}>
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminResumo />} />
-              <Route path="usuarios" element={<AdminUsuarios />} />
-              <Route path="usuarios/:id" element={<AdminUsuarioDetalhe />} />
-              <Route path="duvidas" element={<AdminDuvidas />} />
-              <Route path="solicitacoes" element={<AdminSolicitacoes />} />
-            </Route>
+            <Route path="/admin" element={<VisaoGeral />} />
+            <Route path="/admin/pendencias" element={<Pendencias />} />
+            <Route path="/admin/usuarios" element={<Usuarios />} />
+            <Route path="/admin/usuarios/:id" element={<UsuarioDetalhe />} />
+            <Route path="/admin/duvidas" element={<RedirecionarPendencias tipo="duvidas" />} />
+            <Route path="/admin/solicitacoes" element={<RedirecionarPendencias tipo="solicitacoes" />} />
+            <Route path="/admin/resumo" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/notificacoes" element={<Navigate to="/admin/pendencias" replace />} />
           </Route>
         </Route>
       </Route>

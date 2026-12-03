@@ -43,7 +43,8 @@ export const TEXTOS_ARREPENDIMENTO = {
 } as const;
 
 /**
- * Explicação de cada plano (botão "i" no cartão da tela Planos).
+ * Explicação de cada plano (cartões da tela Planos). Nos premium, o primeiro item
+ * ("Tudo o que...") vira o título da lista na tela.
  * Atenção ao texto do Paciente: o enfermeiro vê hábitos, medicamentos e dúvidas,
  * mas NUNCA o diário (regra de LGPD garantida no back por teste).
  */

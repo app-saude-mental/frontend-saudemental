@@ -23,15 +23,3 @@ export const BENEFICIOS: Beneficio[] = [
   { texto: "Orientações personalizadas do enfermeiro", gratuito: false, assinante: false, paciente: true, enfermeiro: true },
   { texto: "Acompanhamento do enfermeiro (hábitos, remédios e dúvidas)", gratuito: false, assinante: false, paciente: true, enfermeiro: true },
 ];
-
-export function itensDoPlano(plano: "gratuito" | "assinante" | "paciente") {
-  return BENEFICIOS.map((b) => {
-    const valor = b[plano];
-    return {
-      texto: b.texto,
-      incluso: valor !== false,
-      detalhe: typeof valor === "string" ? valor : undefined,
-      enfermeiro: b.enfermeiro === true && valor !== false,
-    };
-  });
-}

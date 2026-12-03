@@ -1,12 +1,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { TransicaoContext } from "./transicaoContext";
 import MarcaCarregando from "../components/MarcaCarregando";
-import "../styles/transicao.css";
 
-const ENTRADA_MS = 350; // cortina fechando (igual ao CSS)
-const SAIDA_MS = 450; // cortina abrindo (igual ao CSS)
-const MINIMO_MS = 700; // tempo mínimo com a marca girando: evita um "piscar" quando a ação é instantânea
-const FINAL_MS = 900; // tempo mostrando a mensagem final
+const ENTRADA_MS = 150; // fade entrando (igual ao CSS)
+const SAIDA_MS = 150; // fade saindo (igual ao CSS)
+const MINIMO_MS = 250; // tempo mínimo na tela: evita um "piscar" quando a ação é instantânea
+const FINAL_MS = 600; // tempo mostrando a mensagem final
 
 const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -58,11 +57,9 @@ export function TransicaoProvider({ children }: { children: ReactNode }) {
       <div className={`transicao fase-${fase} ${visivel ? "visivel" : ""}`} aria-hidden={!visivel}>
         <div className="transicao-conteudo">
           <MarcaCarregando concluido={fase === "concluida"} />
-          {/* key: a mensagem troca com animação */}
-          <p key={mensagem} className="transicao-mensagem" role="status" aria-live="polite">
+          <p className="transicao-mensagem" role="status" aria-live="polite">
             {mensagem}
           </p>
-          <span className="transicao-barra" aria-hidden="true" />
         </div>
       </div>
     </TransicaoContext.Provider>
