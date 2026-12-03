@@ -112,15 +112,6 @@ export function SomProvider({ children }: { children: ReactNode }) {
     setEstado("parado");
   }, [encerrar, redefinir, duracaoMin]);
 
-  const escolherSom = useCallback(
-    (id: SomId) => {
-      if (!somLiberado(id) || id === somId) return;
-      setSomEscolhido(id);
-      if (estado === "tocando") trocar(id);
-    },
-    [somLiberado, somId, estado, trocar],
-  );
-
   const escolherDuracao = useCallback(
     (minutos: number | null) => {
       if (estado === "tocando" || !duracaoLiberada(minutos)) return;
@@ -129,6 +120,33 @@ export function SomProvider({ children }: { children: ReactNode }) {
       setEstado("parado");
     },
     [estado, redefinir, duracaoLiberada],
+  );
+
+  // tocar num som da lista: escolhe e já toca; tocar de novo no som atual pausa/continua
+  const tocarSom = useCallback(
+    async (id: SomId) => {
+      if (!somLiberado(id) || iniciando) return;
+      if (id === somId) {
+        await alternar();
+        return;
+      }
+      setSomEscolhido(id);
+      if (estado === "tocando") {
+        trocar(id);
+        return;
+      }
+      encerrar();
+      redefinir((duracaoMin ?? DURACAO_PADRAO_MINUTOS) * MS_POR_MINUTO);
+      setEstado("parado");
+      setIniciando(true);
+      const ok = await tocar(id);
+      setIniciando(false);
+      if (!ok) return;
+      if (duracaoMin !== null) iniciar();
+      setCiclo((c) => c + 1);
+      setEstado("tocando");
+    },
+    [somLiberado, iniciando, somId, alternar, estado, trocar, encerrar, redefinir, duracaoMin, tocar, iniciar],
   );
 
   const mudarVolume = useCallback(
@@ -154,7 +172,7 @@ export function SomProvider({ children }: { children: ReactNode }) {
       somLiberado,
       alternar,
       parar,
-      escolherSom,
+      tocarSom,
       escolherDuracao,
       mudarVolume,
     }),
@@ -172,7 +190,7 @@ export function SomProvider({ children }: { children: ReactNode }) {
       somLiberado,
       alternar,
       parar,
-      escolherSom,
+      tocarSom,
       escolherDuracao,
       mudarVolume,
     ],

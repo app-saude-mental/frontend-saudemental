@@ -9,7 +9,8 @@ import { getErrorMessage } from "../services/apiError";
 import type { ErrorResponse, PlanoPremium } from "../types/auth";
 import { formatarDataHora } from "../utils/data";
 import { linkWhatsApp } from "../utils/whatsapp";
-import "../styles/planos.css";
+import { formatarValor } from "../utils/plano";
+import TituloPagina from "../ui/TituloPagina";
 
 const NOMES: Record<PlanoPremium, string> = {
   ASSINANTE: "Premium Assinante",
@@ -33,7 +34,7 @@ function BotaoCopiar({ texto, rotulo }: { texto: string; rotulo: string }) {
   }
 
   return (
-    <button type="button" className="btn-secundario guia-copiar" onClick={copiar}>
+    <button type="button" className="btn" onClick={copiar}>
       {copiado ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       <span aria-live="polite">{copiado ? "Copiado!" : rotulo}</span>
     </button>
@@ -49,9 +50,9 @@ function DadosPix({ plano }: { plano: PlanoPremium }) {
 
   if (pagamento.isError || !pagamento.data || !dados) {
     return (
-      <div className="erro-api" role="alert">
+      <div className="estado" role="alert">
         <p>Não foi possível carregar o PIX agora.</p>
-        <button type="button" className="btn-secundario" onClick={() => pagamento.refetch()}>
+        <button type="button" className="btn" onClick={() => pagamento.refetch()}>
           Tentar de novo
         </button>
       </div>
@@ -64,7 +65,7 @@ function DadosPix({ plano }: { plano: PlanoPremium }) {
         <dt>Valor</dt>
         <dd className="guia-valor">
           {dados.valor
-            ? `R$ ${dados.valor.replace(".", ",")} / ${pagamento.data.duracaoDias} dias`
+            ? `R$ ${formatarValor(dados.valor)} / ${pagamento.data.duracaoDias} dias`
             : "O valor combinado na consulta com o enfermeiro"}
         </dd>
       </div>
@@ -75,7 +76,7 @@ function DadosPix({ plano }: { plano: PlanoPremium }) {
           <BotaoCopiar texto={pagamento.data.chavePix} rotulo="Copiar chave" />
         </dd>
       </div>
-      <p className="guia-nota">
+      <p className="nota">
         No app do seu banco, escolha <strong>Pix → Pagar com chave</strong>, cole a chave
         {dados.valor ? " e confira o valor." : " e digite o valor combinado na consulta."}
       </p>
@@ -90,7 +91,7 @@ function LinkWhatsApp({ href, rotulo, desabilitado = false }: { href: string | n
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`guia-whatsapp ${desabilitado ? "desabilitado" : ""}`}
+      className={`btn ${desabilitado ? "desabilitado" : ""}`}
       aria-disabled={desabilitado}
       onClick={(e) => {
         if (desabilitado) e.preventDefault(); // as regras precisam ser aceitas antes
@@ -109,6 +110,9 @@ export default function SerPremium() {
   const solicitar = useSolicitarPlano();
   const [mensagem, setMensagem] = useState("");
   const [entendi, setEntendi] = useState(false);
+  // preço do Assinante vem do back (VALOR_ASSINANTE)
+  const pagamento = usePagamento();
+  const valorAssinante = formatarValor(pagamento.data?.planos.find((p) => p.plano === "ASSINANTE")?.valor) ?? "20";
 
   if (!usuario) return null;
 
@@ -134,7 +138,7 @@ export default function SerPremium() {
   }
 
   const voltar = (
-    <Link to="/planos" className="guia-voltar">
+    <Link to="/planos" className="link voltar">
       <ArrowLeft size={16} aria-hidden="true" /> Voltar aos planos
     </Link>
   );
@@ -143,15 +147,13 @@ export default function SerPremium() {
   if (pendente && pendente.tipo !== "ARREPENDIMENTO") {
     const conversa = pendente.tipo === "CONTATO_ENFERMEIRO";
     return (
-      <section className="guia">
+      <div className="tela guia">
         {voltar}
-        <header className="guia-topo">
-          <h1>{conversa ? "Conversa pedida" : "Aguardando o enfermeiro"}</h1>
-          <p>
-            Pedido de {NOMES[pendente.planoDesejado]} enviado em {formatarDataHora(pendente.criadaEm)}.
-          </p>
-        </header>
-        <div className="guia-cartao" role="status">
+        <TituloPagina
+          titulo={conversa ? "Conversa pedida" : "Aguardando o enfermeiro"}
+          sub={`Pedido de ${NOMES[pendente.planoDesejado]} enviado em ${formatarDataHora(pendente.criadaEm)}.`}
+        />
+        <div className="cartao" role="status">
           <p>
             {conversa
               ? "O enfermeiro vai falar com você. Depois da consulta, pague o valor combinado no PIX abaixo e avise pelo WhatsApp: ele libera o seu plano."
@@ -159,74 +161,70 @@ export default function SerPremium() {
           </p>
         </div>
         {conversa && (
-          <div className="guia-cartao">
+          <div className="cartao">
             <h2>PIX para depois da consulta</h2>
             <DadosPix plano={pendente.planoDesejado} />
             <LinkWhatsApp href={whatsappPagamento} rotulo="Avisar pelo WhatsApp que paguei" />
           </div>
         )}
-      </section>
+      </div>
     );
   }
 
   const paciente = plano === "PACIENTE";
 
   const passoAvisar = (numero: number) => (
-    <li className="guia-cartao">
+    <li className="cartao">
       <h2>{numero}. Avise o enfermeiro que pagou</h2>
-      <p className="guia-nota-topo">
+      <p className="nota">
         Avise por aqui ou pelo WhatsApp. O enfermeiro confere se o PIX caiu e libera o seu plano.
       </p>
-      <label htmlFor="guia-mensagem" className="guia-rotulo">
-        Mensagem para o enfermeiro (opcional)
-      </label>
+      <div className="campo">
+      <label htmlFor="guia-mensagem">Mensagem para o enfermeiro (opcional)</label>
       <textarea
         id="guia-mensagem"
-        className="guia-mensagem"
         rows={3}
         maxLength={LIMITE_MENSAGEM}
         value={mensagem}
         onChange={(e) => setMensagem(e.target.value)}
         placeholder="Ex.: paguei hoje às 14h."
       />
-      <p className="guia-contador">
+      <p className="contador">
         {mensagem.length}/{LIMITE_MENSAGEM}
       </p>
+      </div>
 
-      <label className="guia-entendi">
+      <label className="marcar">
         <input type="checkbox" checked={entendi} onChange={(e) => setEntendi(e.target.checked)} />
         {REGRAS_PLANO.confirmacao}
       </label>
 
       {solicitar.isError && (
-        <p className="erro-api" role="alert">
+        <p className="erro" role="alert">
           {conflito ? "Você já tem uma solicitação aguardando o enfermeiro." : getErrorMessage(solicitar.error)}
         </p>
       )}
 
       <button
         type="button"
-        className="btn-principal guia-enviar"
+        className="btn primario"
         onClick={() => enviar("PIX_INFORMADO")}
         disabled={!entendi || solicitar.isPending}
       >
-        {solicitar.isPending ? "Enviando..." : "Já fiz o PIX — avisar pelo app"}
+        {solicitar.isPending ? "Enviando..." : "Já fiz o PIX: avisar pelo app"}
       </button>
       <LinkWhatsApp href={whatsappPagamento} rotulo="Avisar pelo WhatsApp" desabilitado={!entendi} />
     </li>
   );
 
   return (
-    <section className="guia">
+    <div className="tela guia">
       {voltar}
 
-      <header className="guia-topo">
-        <h1>Ser premium</h1>
-        <p>Siga os passos. A liberação é feita pelo seu enfermeiro.</p>
-      </header>
+      <TituloPagina titulo="Ser premium" sub="Siga os passos. A liberação é feita pelo seu enfermeiro." />
 
-      <ol className="guia-passos">
-        <li className="guia-cartao">
+      <ol className="passos">
+        <li className="cartao">
           <h2>1. Escolha o plano</h2>
           <div className="guia-opcoes" role="radiogroup" aria-label="Plano">
             {(["ASSINANTE", "PACIENTE"] as PlanoPremium[]).map((p) => (
@@ -239,24 +237,24 @@ export default function SerPremium() {
                 onClick={() => escolher(p)}
               >
                 {NOMES[p]}
-                <span className="guia-opcao-preco">{p === "ASSINANTE" ? "R$ 30 / mês" : "Valor na consulta"}</span>
+                <span className="guia-opcao-preco">{p === "ASSINANTE" ? `R$ ${valorAssinante} / mês` : "Valor na consulta"}</span>
               </button>
             ))}
           </div>
-          {paciente && <p className="guia-nota">{REGRAS_PLANO.paciente}</p>}
+          {paciente && <p className="nota">{REGRAS_PLANO.paciente}</p>}
         </li>
 
         {paciente ? (
           <>
-            <li className="guia-cartao">
+            <li className="cartao">
               <h2>2. Converse com o enfermeiro</h2>
-              <p className="guia-nota-topo">
+              <p className="nota">
                 Na consulta ele entende o que você precisa e combina o valor do acompanhamento.
               </p>
               <div className="guia-enfermeiro">
                 <button
                   type="button"
-                  className="btn-principal guia-enviar"
+                  className="btn primario"
                   onClick={() => enviar("CONTATO_ENFERMEIRO")}
                   disabled={solicitar.isPending}
                 >
@@ -265,7 +263,7 @@ export default function SerPremium() {
                 <LinkWhatsApp href={whatsappConversa} rotulo="Conversar pelo WhatsApp" />
               </div>
             </li>
-            <li className="guia-cartao">
+            <li className="cartao">
               <h2>3. Depois da consulta, pague pelo PIX</h2>
               <DadosPix plano="PACIENTE" />
             </li>
@@ -273,12 +271,12 @@ export default function SerPremium() {
           </>
         ) : (
           <>
-            <li className="guia-cartao">
+            <li className="cartao">
               <h2>2. Pague pelo PIX</h2>
               <DadosPix plano="ASSINANTE" />
             </li>
             {passoAvisar(3)}
-            <li className="guia-cartao guia-final">
+            <li className="cartao guia-final">
               <h2>4. Aguarde a liberação</h2>
               <p>O enfermeiro confere o pagamento e libera seu plano por 30 dias.</p>
             </li>
@@ -286,14 +284,14 @@ export default function SerPremium() {
         )}
       </ol>
 
-      <section className="planos-regras" aria-labelledby="guia-regras">
-        <h2 id="guia-regras">{REGRAS_PLANO.titulo}</h2>
-        <ul>
+      <details className="mais cartao">
+        <summary>{REGRAS_PLANO.titulo}</summary>
+        <ul className="regras">
           {REGRAS_PLANO.itens.map((regra) => (
             <li key={regra}>{regra}</li>
           ))}
         </ul>
-      </section>
-    </section>
+      </details>
+    </div>
   );
 }

@@ -39,11 +39,6 @@ export default function FormLogin() {
 
   return (
     <form className="acesso-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <header className="acesso-form-topo sr-only">
-        <h1>Bem-vindo de volta</h1>
-        <p>Entre para continuar cuidando de você.</p>
-      </header>
-
       {chegada?.aviso && (
         <p className="acesso-aviso" role="status">
           {chegada.aviso}

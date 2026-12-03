@@ -1,0 +1,66 @@
+/* Design system do Respire: um só lugar para cores, espaço e tipografia.
+   O index.html aplica data-tema antes do primeiro desenho (sem piscar). */
+:root {
+  color-scheme: light;
+  --fundo: #f7f8f5;
+  --superficie: #ffffff;
+  --titulo: #14201a;
+  --texto: #2f3b35;
+  --suave: #55635c; /* texto secundário (AA sobre fundo e superfície) */
+  --linha: #e4e8e2;
+  --linha-forte: #7d8b83; /* borda de campo: 3:1 */
+  --primaria: #2c5d4a;
+  --primaria-suave: #e7f0ea;
+  --sobre-primaria: #ffffff;
+  --perigo: #a93b31;
+  --perigo-suave: #fbeeec;
+  --sobre-perigo: #ffffff;
+  --atencao: #7a5a1e;
+  --atencao-suave: #faf1dd;
+  --veu: rgba(14, 19, 17, 0.45);
+  --sombra: 0 12px 40px -12px rgba(14, 19, 17, 0.35);
+
+  /* espaço: 4, 8, 12, 16, 24, 32, 48, 64 */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --e8: 64px;
+
+  --raio: 10px;
+  --raio-g: 16px;
+  --pilula: 999px;
+
+  --toque: 44px; /* menor alvo de toque */
+  --topo-altura: 56px;
+  --barra-altura: 64px;
+  --lateral-largura: 248px;
+
+  /* Cormorant fica só na marca: nos títulos o acento do "ê" aparecia solto */
+  --fonte-titulo: "Cormorant Garamond", Georgia, serif;
+  --fonte-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #0e1311;
+  --superficie: #151c19;
+  --titulo: #eef2ef;
+  --texto: #cdd5d0;
+  --suave: #9faba4;
+  --linha: #26302b;
+  --linha-forte: #66756d;
+  --primaria: #8cc2a6;
+  --primaria-suave: #19261f;
+  --sobre-primaria: #0e1311;
+  --perigo: #ee9388;
+  --perigo-suave: #2c1c1a;
+  --sobre-perigo: #0e1311;
+  --atencao: #e6c88e;
+  --atencao-suave: #2a2417;
+  --veu: rgba(0, 0, 0, 0.6);
+  --sombra: 0 12px 40px -12px rgba(0, 0, 0, 0.8);
+}

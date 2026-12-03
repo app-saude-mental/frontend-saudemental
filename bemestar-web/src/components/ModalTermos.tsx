@@ -98,10 +98,10 @@ export default function ModalTermos({ aberto, onFechar, onAceitar }: ModalTermos
         </div>
 
         <footer className="modal-rodape">
-          <button type="button" className="btn-secundario" onClick={onFechar}>
+          <button type="button" className="btn" onClick={onFechar}>
             Fechar
           </button>
-          <button type="button" className="btn-principal" onClick={onAceitar}>
+          <button type="button" className="btn primario" onClick={onAceitar}>
             Li e aceito
           </button>
         </footer>

@@ -92,6 +92,43 @@ export function useAdminSolicitacoes(status: StatusSolicitacao | undefined, pagi
   });
 }
 
+// junta todas as páginas de uma fila (o volume é o de um enfermeiro; o teto evita laço sem fim)
+async function todasAsPaginas<T>(buscar: (pagina: number) => Promise<{ conteudo: T[]; totalPaginas: number }>) {
+  const primeira = await buscar(0);
+  const itens = [...primeira.conteudo];
+  for (let p = 1; p < Math.min(primeira.totalPaginas, 50); p++) {
+    itens.push(...(await buscar(p)).conteudo);
+  }
+  return itens;
+}
+
+// Pendências abertas: as duas filas juntas (o front ordena por data)
+export function useFilasAbertas() {
+  return useQuery({
+    queryKey: [...RAIZ, "abertas"],
+    queryFn: async () => {
+      const [solicitacoes, duvidas] = await Promise.all([
+        todasAsPaginas((p) => admin.listarSolicitacoes("PENDENTE", p)),
+        todasAsPaginas((p) => admin.listarDuvidasAdmin("PENDENTE", p)),
+      ]);
+      return { solicitacoes, duvidas };
+    },
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+// Resolvidas = atendidas + recusadas (a API filtra um status por vez)
+export function useSolicitacoesResolvidas() {
+  return useQuery({
+    queryKey: [...RAIZ, "solicitacoes-resolvidas"],
+    queryFn: async () =>
+      (await todasAsPaginas((p) => admin.listarSolicitacoes(undefined, p))).filter(
+        (i) => i.solicitacao.status !== "PENDENTE",
+      ),
+  });
+}
+
 // ---------- Ações ----------
 
 export function useAcaoPlano() {

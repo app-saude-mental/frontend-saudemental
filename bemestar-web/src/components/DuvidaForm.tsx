@@ -8,25 +8,27 @@ import { getErrorMessage } from "../services/apiError";
 import { formatarTamanho, MAX_ANEXOS, TIPOS_ACEITOS, validarArquivo } from "../services/anexoService";
 import type { Anexo, Duvida } from "../types/duvida";
 import AnexosLista from "./AnexosLista";
+import Confirmacao from "../ui/Confirmacao";
 
 interface Props {
   editando: Duvida | null; // null = nova dúvida
-  onConcluir: () => void; // sai do modo de edição
+  onConcluir: () => void; // salvou a edição, ou desistiu
+  onEnviada?: () => void; // dúvida nova enviada com sucesso
 }
 
 const LIMITE = 1000;
 
 // A página usa `key` neste componente: ao trocar de dúvida em edição ele é recriado
 // já com o texto certo, sem precisar sincronizar estado.
-export default function DuvidaForm({ editando, onConcluir }: Props) {
+export default function DuvidaForm({ editando, onConcluir, onEnviada }: Props) {
   const { mutateAsync, isPending, error } = useSalvarDuvida();
   const enviarAnexos = useEnviarAnexos();
   const excluirAnexo = useExcluirAnexo();
-  const [enviada, setEnviada] = useState(false);
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [avisoArquivo, setAvisoArquivo] = useState<string | null>(null);
-  // anexos que já estão salvos (edição); removidos aqui somem na hora
+  // anexos que já estão salvos (edição); a remoção pede confirmação
   const [existentes, setExistentes] = useState<Anexo[]>(editando?.anexos ?? []);
+  const [aRemover, setARemover] = useState<Anexo | null>(null);
   const seletor = useRef<HTMLInputElement>(null);
 
   const {
@@ -65,11 +67,12 @@ export default function DuvidaForm({ editando, onConcluir }: Props) {
       setExistentes((atual) => atual.filter((a) => a.id !== anexo.id));
     } catch (erro) {
       setAvisoArquivo(getErrorMessage(erro));
+    } finally {
+      setARemover(null);
     }
   }
 
   async function aoEnviar(dados: DuvidaFormData) {
-    setEnviada(false);
     setAvisoArquivo(null);
     let duvida: Duvida;
     try {
@@ -98,48 +101,44 @@ export default function DuvidaForm({ editando, onConcluir }: Props) {
     }
 
     setArquivos([]);
-    if (editando) {
-      onConcluir();
-    } else {
-      reset({ mensagem: "" });
-      setEnviada(true);
-    }
+    reset({ mensagem: "" });
+    if (editando) onConcluir();
+    else onEnviada?.();
   }
 
   return (
-    <form className="duv-caixa" onSubmit={handleSubmit(aoEnviar)} noValidate>
-      <label htmlFor="duv-mensagem" className="duv-rotulo">
-        {editando ? "Editar dúvida" : "Sua dúvida para o enfermeiro"}
-      </label>
-
-      <textarea
-        id="duv-mensagem"
-        rows={4}
-        placeholder="Escreva aqui, sem pressa."
-        aria-invalid={errors.mensagem ? true : undefined}
-        {...register("mensagem")}
-      />
-
-      <div className="duv-linha">
-        <span className={contador > LIMITE ? "duv-contador excedido" : "duv-contador"}>
+    <form className="formulario" onSubmit={handleSubmit(aoEnviar)} noValidate>
+      <div className="campo">
+        <label htmlFor="duv-mensagem">Sua dúvida para o enfermeiro</label>
+        <textarea
+          id="duv-mensagem"
+          rows={5}
+          placeholder="Escreva aqui, sem pressa."
+          aria-invalid={errors.mensagem ? true : undefined}
+          {...register("mensagem")}
+        />
+        <span className={`contador ${contador > LIMITE ? "estourou" : ""}`}>
           {contador}/{LIMITE}
         </span>
+        {errors.mensagem && (
+          <span className="erro" role="alert">
+            {errors.mensagem.message}
+          </span>
+        )}
       </div>
 
-      {errors.mensagem && (
-        <p className="duv-erro" role="alert">
-          {errors.mensagem.message}
-        </p>
-      )}
-
       {/* ---------- Anexos ---------- */}
-      <div className="duv-anexos">
-        <AnexosLista anexos={existentes} onRemover={removerExistente} removendo={excluirAnexo.isPending ? (excluirAnexo.variables?.anexoId ?? null) : null} />
+      <div className="anexos-area">
+        <AnexosLista
+          anexos={existentes}
+          onRemover={setARemover}
+          removendo={excluirAnexo.isPending ? (excluirAnexo.variables?.anexoId ?? null) : null}
+        />
 
         {arquivos.length > 0 && (
           <ul className="anexos" aria-label="Arquivos para enviar">
             {arquivos.map((arquivo, i) => (
-              <li key={`${arquivo.name}-${i}`} className="anexo novo">
+              <li key={`${arquivo.name}-${i}`} className="anexo">
                 <span className="anexo-abrir">
                   <span className="anexo-icone" aria-hidden="true">
                     {arquivo.type.startsWith("image/") ? <ImageIcon size={20} /> : <FileText size={20} />}
@@ -151,11 +150,11 @@ export default function DuvidaForm({ editando, onConcluir }: Props) {
                 </span>
                 <button
                   type="button"
-                  className="anexo-remover"
+                  className="botao-icone"
                   onClick={() => setArquivos((atual) => atual.filter((_, j) => j !== i))}
                   aria-label={`Tirar ${arquivo.name}`}
                 >
-                  <X size={14} aria-hidden="true" />
+                  <X size={16} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -171,51 +170,31 @@ export default function DuvidaForm({ editando, onConcluir }: Props) {
           multiple
           onChange={aoEscolher}
           tabIndex={-1}
+          aria-label="Escolher arquivos"
         />
-        <button
-          type="button"
-          className="duv-anexar"
-          onClick={() => seletor.current?.click()}
-          disabled={vagas <= 0 || enviando}
-        >
+        <button type="button" className="btn" onClick={() => seletor.current?.click()} disabled={vagas <= 0 || enviando}>
           <Paperclip size={16} aria-hidden="true" />
           Anexar foto ou documento
         </button>
-        <p className="duv-anexos-ajuda">
-          JPG, PNG, WEBP ou PDF · até 5 MB cada · no máximo {MAX_ANEXOS} por dúvida
-        </p>
+        <p className="nota">JPG, PNG, WEBP ou PDF · até 5 MB cada · no máximo {MAX_ANEXOS} por dúvida</p>
 
         {avisoArquivo && (
-          <p className="duv-erro" role="alert">
+          <p className="erro" role="alert">
             {avisoArquivo}
           </p>
         )}
       </div>
 
       {error && (
-        <p className="duv-erro-api" role="alert">
+        <p className="erro" role="alert">
           {getErrorMessage(error)}
         </p>
       )}
 
-      {enviada && (
-        <p className="duv-ok" role="status">
-          Dúvida enviada ao enfermeiro.
-        </p>
-      )}
+      <p className="nota">Este espaço não é para emergências. Se precisar de ajuda agora, ligue 188 (CVV) ou 192 (SAMU).</p>
 
-      <p className="duv-aviso">
-        Este espaço não é para emergências. Se precisar de ajuda agora, ligue 188 (CVV) ou 192
-        (SAMU).
-      </p>
-
-      <div className="duv-acoes">
-        {editando && (
-          <button type="button" className="btn-contorno" onClick={onConcluir}>
-            Cancelar edição
-          </button>
-        )}
-        <button type="submit" className="btn-principal" disabled={enviando}>
+      <div className="acoes">
+        <button type="submit" className="btn primario" disabled={enviando}>
           {enviarAnexos.isPending
             ? "Enviando arquivos..."
             : isPending
@@ -226,7 +205,23 @@ export default function DuvidaForm({ editando, onConcluir }: Props) {
                 ? "Salvar alterações"
                 : "Enviar dúvida"}
         </button>
+        <button type="button" className="btn" onClick={onConcluir}>
+          Cancelar
+        </button>
       </div>
+
+      {aRemover && (
+        <Confirmacao
+          titulo="Remover este anexo?"
+          descricao={`"${aRemover.nome}" é apagado agora e não pode ser recuperado.`}
+          rotuloConfirmar="Remover"
+          rotuloCarregando="Removendo..."
+          perigo
+          carregando={excluirAnexo.isPending}
+          onConfirmar={() => void removerExistente(aRemover)}
+          onCancelar={() => setARemover(null)}
+        />
+      )}
     </form>
   );
 }

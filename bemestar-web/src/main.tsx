@@ -7,9 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
-import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/500-italic.css";
 // PWA: guarda o evento de instalação o quanto antes e registra o service worker (só em produção)
 import "./pwa/instalacao";
 import { registrarServiceWorker } from "./pwa/registrarSW";
@@ -17,14 +15,15 @@ import { TransicaoProvider } from "./contexts/TransicaoProvider";
 import AvisoAtualizacao from "./components/AvisoAtualizacao";
 
 import App from "./App";
-// refino visual: por último, para valer sobre o CSS de cada tela
-import "./styles/refino.css";
-// estrutura "Floresta" (barra lateral, navegação flutuante, cabeçalhos, Meditar, login)
-import "./styles/forma.css";
-// identidade de cada seção (cores e layouts em colunas)
-import "./styles/secoes.css";
-// identidade "Sereno": última camada (paleta, tipografia, movimento, paginação)
-import "./styles/sereno.css";
+// design system
+import "./styles/ds/tokens.css";
+import "./styles/ds/base.css";
+import "./styles/ds/componentes.css";
+import "./styles/ds/shell.css";
+import "./styles/ds/telas.css";
+import "./styles/ds/admin.css";
+import "./styles/ds/entrada.css";
+import "./styles/ds/instalar.css";
 import { AuthProvider } from "./contexts/AuthProvider";
 import { SomProvider } from "./contexts/SomProvider";
 

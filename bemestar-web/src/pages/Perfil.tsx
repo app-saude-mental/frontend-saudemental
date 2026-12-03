@@ -1,139 +1,177 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LogOut, RefreshCw } from "lucide-react";
+import { Crown, Download, LogOut } from "lucide-react";
+import { AtualizarStatus } from "../components/BloqueioPremium";
+import DesistirPlano from "../components/DesistirPlano";
 import ExcluirConta from "../components/ExcluirConta";
 import FormPerfil from "../components/FormPerfil";
-import DesistirPlano from "../components/DesistirPlano";
 import { useAuth } from "../contexts/useAuth";
 import { usePerfil } from "../hooks/usePerfil";
+import { useSaida } from "../hooks/useSaida";
+import { useTema, type Tema } from "../hooks/useTema";
+import { detectarPlataforma, estaInstalado } from "../pwa/instalacao";
 import { getErrorMessage } from "../services/apiError";
+import type { Usuario } from "../types/auth";
+import Chips from "../ui/Chips";
+import Confirmacao from "../ui/Confirmacao";
+import Estado from "../ui/Estado";
+import LinhaLista from "../ui/LinhaLista";
+import Secao from "../ui/Secao";
+import Selo from "../ui/Selo";
+import TituloPagina from "../ui/TituloPagina";
 import { ROTULO_STATUS, nomeDoPlano, textoVigencia } from "../utils/plano";
-import "../styles/perfil.css";
-import CabecalhoPagina from "../components/CabecalhoPagina";
+
+const TEMAS: { valor: Tema; rotulo: string }[] = [
+  { valor: "claro", rotulo: "Claro" },
+  { valor: "escuro", rotulo: "Escuro" },
+];
 
 export default function PerfilPage() {
-  const { atualizarStatus, sairDeTodos } = useAuth();
   // usePerfil = usuário atual; o próprio hook mantém a sessão igual ao que o back devolveu
-  const { data, isPending, isError, error, refetch } = usePerfil();
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [ocupado, setOcupado] = useState(false);
+  const { data, isPending, error, refetch } = usePerfil();
+  return (
+    <div className="tela larga">
+      <TituloPagina titulo="Perfil" sub={data ? data.email : undefined} />
+      <Estado carregando={isPending} erro={error} aoTentar={refetch} texto="Carregando seus dados..." />
+      {data && <Conteudo usuario={data} />}
+    </div>
+  );
+}
 
-  async function aoAtualizarStatus() {
-    setOcupado(true);
-    setAviso(null);
-    try {
-      await atualizarStatus();
-      setAviso("Status do plano atualizado.");
-    } catch (e) {
-      setAviso(getErrorMessage(e));
-    } finally {
-      setOcupado(false);
-    }
-  }
+function Conteudo({ usuario }: { usuario: Usuario }) {
+  const { sairDeTodos } = useAuth();
+  const sair = useSaida();
+  const { tema, definir } = useTema();
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+  const [saindo, setSaindo] = useState(false);
+  const [erroSaida, setErroSaida] = useState<string | null>(null);
+
+  const noCelular = ["android", "ios"].includes(detectarPlataforma());
+  const instalado = estaInstalado();
 
   async function aoSairDeTodos() {
-    if (!window.confirm("Encerrar a sessão em todos os dispositivos, inclusive neste?")) return;
-    setOcupado(true);
+    setSaindo(true);
+    setErroSaida(null);
     try {
       await sairDeTodos();
     } catch (e) {
-      setAviso(getErrorMessage(e));
-      setOcupado(false);
+      setErroSaida(getErrorMessage(e));
+      setSaindo(false);
     }
   }
 
-  const plano = data?.planoEfetivo;
-  const vigencia = plano ? textoVigencia(plano) : null;
-  const premiumAtivo = plano?.tipo === "ASSINANTE" || plano?.tipo === "PACIENTE";
-
   return (
-    <section className="perfil">
-      <CabecalhoPagina sobretitulo="Sua conta" titulo="Seu perfil" subtitulo="Gerencie seus dados, seu plano e sua conta." ilustracao="pessoa" />
+    <div className="colunas">
+      <div className="pilha">
+        <Plano usuario={usuario} />
 
-      {isPending && <p className="perfil-aviso">Carregando seus dados...</p>}
-
-      {isError && (
-        <div className="perfil-aviso" role="alert">
-          <p>{getErrorMessage(error)}</p>
-          <button type="button" className="btn-secundario" onClick={() => refetch()}>
-            Tentar de novo
-          </button>
-        </div>
-      )}
-
-      {data && plano && (
-        <div className="perfil-grade">
-          <div className="perfil-coluna">
-          <div className="perfil-cartao perfil-identidade">
-            <span className="perfil-avatar" aria-hidden="true">
-              {data.nome.trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="perfil-info">
-              <h2>{data.nome}</h2>
-              <p>{data.email}</p>
-              <div className="perfil-selos">
-                <span className={`perfil-selo ${premiumAtivo || plano.tipo === "ADMIN" ? "premium" : ""}`}>
-                  {nomeDoPlano(plano)}
-                </span>
-                {plano.status && plano.status !== "ATIVO" && (
-                  <span className="perfil-selo alerta">{ROTULO_STATUS[plano.status]}</span>
-                )}
-              </div>
-            </div>
+        <Secao titulo="Aplicativo">
+          {!instalado && (
+            <ul className="lista">
+              <LinhaLista
+                to="/instalar"
+                inicio={<Download size={18} aria-hidden="true" />}
+                titulo="Instalar o app"
+                sub={noCelular ? "Use o Respire como aplicativo no seu celular." : "Abra o Respire direto do seu computador."}
+              />
+            </ul>
+          )}
+          <div className="linha-simples">
+            <span>Tema</span>
+            <Chips rotulo="Tema" opcoes={TEMAS} valor={tema} onMudar={definir} />
           </div>
+        </Secao>
+      </div>
 
-          <div className="perfil-cartao">
-            <h2>Seu plano</h2>
-            <p className="perfil-plano-linha">
-              <strong>{nomeDoPlano(plano)}</strong>
-              {plano.status && ` · ${ROTULO_STATUS[plano.status]}`}
-              {vigencia && ` · ${vigencia}`}
-            </p>
-            {data.solicitacaoPendente && data.solicitacaoPendente.tipo !== "ARREPENDIMENTO" && (
-              <p className="perfil-plano-linha">Você tem uma solicitação aguardando o enfermeiro.</p>
-            )}
-            <div className="perfil-acoes">
-              <Link to="/planos" className="btn-secundario perfil-link">
-                Ver planos
-              </Link>
-              <button type="button" className="btn-secundario perfil-botao" onClick={aoAtualizarStatus} disabled={ocupado}>
-                <RefreshCw size={16} aria-hidden="true" />
-                Atualizar status
-              </button>
-            </div>
-            {aviso && (
-              <p className="perfil-sucesso" role="status">
-                {aviso}
-              </p>
-            )}
-            <DesistirPlano />
-          </div>
+      <div className="pilha">
+        <Secao titulo="Meus dados">
+          <FormPerfil key={usuario.id} usuario={usuario} />
+        </Secao>
 
-          </div>
-
-          <div className="perfil-coluna">
-          <div className="perfil-cartao">
-            <h2>Dados pessoais</h2>
-            <FormPerfil key={data.id} usuario={data} />
-          </div>
-
-          <div className="perfil-cartao">
-            <h2>Sessões</h2>
-            <p className="perfil-plano-linha">
-              Saia de todos os navegadores e celulares onde sua conta está aberta.
-            </p>
-            <button type="button" className="btn-secundario perfil-botao" onClick={aoSairDeTodos} disabled={ocupado}>
-              <LogOut size={16} aria-hidden="true" />
+        <Secao titulo="Sessões">
+          <div className="acoes">
+            <button type="button" className="btn" onClick={sair}>
+              <LogOut size={16} aria-hidden="true" /> Sair
+            </button>
+            <button type="button" className="btn discreto" onClick={() => setConfirmandoSaida(true)}>
               Sair de todos os dispositivos
             </button>
           </div>
+        </Secao>
 
-          <div className="perfil-cartao perfil-perigo">
-            <ExcluirConta usuario={data} />
-          </div>
-          </div>
-        </div>
+        <ExcluirConta usuario={usuario} />
+      </div>
+
+      {confirmandoSaida && (
+        <Confirmacao
+          titulo="Sair de todos os dispositivos?"
+          descricao="Encerra a sessão em todos os navegadores e celulares, inclusive neste."
+          rotuloConfirmar="Sair de todos"
+          rotuloCarregando="Saindo..."
+          perigo
+          carregando={saindo}
+          erro={erroSaida}
+          onConfirmar={() => void aoSairDeTodos()}
+          onCancelar={() => setConfirmandoSaida(false)}
+        />
       )}
-    </section>
+    </div>
+  );
+}
+
+function Plano({ usuario }: { usuario: Usuario }) {
+  const plano = usuario.planoEfetivo;
+  const vigencia = textoVigencia(plano);
+  const contratado = plano.contratado ?? plano.tipo;
+  const pendente = usuario.solicitacaoPendente;
+  const premium = contratado === "ASSINANTE" || contratado === "PACIENTE";
+  const suspenso = plano.status === "SUSPENSO";
+
+  return (
+    <Secao titulo="Meu plano">
+      <div className="cartao">
+        <p className="plano-atual">
+          <Crown size={18} aria-hidden="true" />
+          <strong>{nomeDoPlano(plano)}</strong>
+          {plano.status && <Selo tom={plano.status === "ATIVO" ? "primario" : "atencao"}>{ROTULO_STATUS[plano.status]}</Selo>}
+        </p>
+        {vigencia && <p className="nota">{vigencia}</p>}
+
+        {usuario.perfil !== "ADMIN" && (
+          <>
+            {pendente && pendente.tipo !== "ARREPENDIMENTO" ? (
+              <p className="nota">Você tem uma solicitação aguardando o enfermeiro.</p>
+            ) : suspenso ? (
+              <p className="nota">Seu plano está suspenso. Fale com o enfermeiro para reativá-lo.</p>
+            ) : (
+              <div className="acoes">
+                {premium && plano.tipo === contratado ? (
+                  <Link to={`/planos/premium?plano=${contratado}`} className="btn primario">
+                    Renovar
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/planos/premium?plano=ASSINANTE" className="btn primario">
+                      Assinar Premium
+                    </Link>
+                    <Link to="/planos/premium?plano=PACIENTE" className="btn">
+                      Sou paciente
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+
+        <div className="acoes">
+          <Link to="/planos" className="link">
+            Ver planos
+          </Link>
+          <AtualizarStatus />
+        </div>
+        <DesistirPlano />
+      </div>
+    </Secao>
   );
 }

@@ -135,6 +135,6 @@ export const DURACAO_GRATUITA_MAX_MIN = 20;
 
 // null = sem limite (para deixar tocando enquanto navega ou para dormir)
 export const DURACOES_MINUTOS: (number | null)[] = [5, 10, 15, 20, 30, 60, null];
-export const DURACAO_PADRAO_MINUTOS = 10;
+export const DURACAO_PADRAO_MINUTOS = 15;
 
 export const VOLUME_PADRAO = 60; // 0 a 100

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MessageCircle, Undo2 } from "lucide-react";
-import ModalConfirmacao from "./admin/ModalConfirmacao";
+import Confirmacao from "../ui/Confirmacao";
 import { useAuth } from "../contexts/useAuth";
 import { TEXTOS_ARREPENDIMENTO } from "../data/regrasPlano";
 import { useContatoEnfermeiro, useSolicitarPlano } from "../hooks/useAssinatura";
@@ -17,14 +17,13 @@ export default function DesistirPlano() {
   const solicitar = useSolicitarPlano();
   const contato = useContatoEnfermeiro();
   const [aberto, setAberto] = useState(false);
-  const [abertura, setAbertura] = useState(0);
 
   if (!usuario) return null;
 
   const pendente = usuario.solicitacaoPendente;
   if (pendente?.tipo === "ARREPENDIMENTO") {
     return (
-      <p className="desistir-aviso" role="status">
+      <p className="nota" role="status">
         {TEXTOS_ARREPENDIMENTO.pendente}
       </p>
     );
@@ -40,7 +39,6 @@ export default function DesistirPlano() {
 
   function abrir() {
     solicitar.reset();
-    setAbertura((n) => n + 1);
     setAberto(true);
   }
 
@@ -50,30 +48,28 @@ export default function DesistirPlano() {
       <p>{TEXTOS_ARREPENDIMENTO.explicacao(ate)}</p>
 
       {solicitar.isSuccess ? (
-        <p className="desistir-aviso" role="status">
+        <p className="nota" role="status">
           {TEXTOS_ARREPENDIMENTO.enviado}
         </p>
       ) : (
-        <div className="desistir-acoes">
-          <button type="button" className="btn-secundario desistir-botao" onClick={abrir} disabled={!!pendente}>
+        <div className="acoes">
+          <button type="button" className="btn perigo" onClick={abrir} disabled={!!pendente}>
             <Undo2 size={16} aria-hidden="true" />
             {TEXTOS_ARREPENDIMENTO.botao}
           </button>
           {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="desistir-whatsapp">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn discreto">
               <MessageCircle size={16} aria-hidden="true" /> Pedir pelo WhatsApp
             </a>
           )}
         </div>
       )}
       {pendente && !solicitar.isSuccess && (
-        <p className="desistir-nota">Você já tem outra solicitação com o enfermeiro; aguarde a resposta dela.</p>
+        <p className="nota">Você já tem outra solicitação com o enfermeiro; aguarde a resposta dela.</p>
       )}
 
       {aberto && (
-        <ModalConfirmacao
-          key={abertura}
-          aberto
+        <Confirmacao
           titulo={TEXTOS_ARREPENDIMENTO.confirmarTitulo}
           descricao={TEXTOS_ARREPENDIMENTO.confirmarDescricao}
           rotuloConfirmar="Confirmar desistência"

@@ -5,19 +5,11 @@ import { useAuth } from "../contexts/useAuth";
 import { PLANO_DO_RECURSO } from "../utils/plano";
 import type { Recurso } from "../types/auth";
 
-interface BloqueioPremiumProps {
-  recurso: Recurso;
-  titulo?: string; // nome do recurso, ex.: "Medicamentos"
-  compacto?: boolean; // dentro de uma página (ex.: seção de orientações)
-}
-
-// Cartão mostrado quando o plano não inclui o recurso. Esconder no front não é segurança:
-// o back também recusa com 403.
-export default function BloqueioPremium({ recurso, titulo, compacto = false }: BloqueioPremiumProps) {
+// "Já assinei": relê o plano no back
+export function AtualizarStatus() {
   const { atualizarStatus } = useAuth();
   const [atualizando, setAtualizando] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
-  const plano = PLANO_DO_RECURSO[recurso] ?? "Premium";
 
   async function aoAtualizar() {
     setAtualizando(true);
@@ -33,28 +25,31 @@ export default function BloqueioPremium({ recurso, titulo, compacto = false }: B
   }
 
   return (
-    <section className={`bloqueio ${compacto ? "compacto" : ""}`} aria-labelledby={`bloqueio-${recurso}`}>
-      <span className="bloqueio-icone" aria-hidden="true">
-        <Lock size={22} />
-      </span>
-      <h2 id={`bloqueio-${recurso}`}>
-        {titulo ? `${titulo}: ` : ""}disponível no {plano}
-      </h2>
-      <p>Conheça os planos para liberar este recurso. A liberação é feita pelo seu enfermeiro.</p>
-      <div className="bloqueio-acoes">
-        <Link to="/planos" className="bloqueio-link">
-          Ver planos
-        </Link>
-        <button type="button" className="btn-secundario" onClick={aoAtualizar} disabled={atualizando}>
-          <RefreshCw size={16} aria-hidden="true" />
-          {atualizando ? "Atualizando…" : "Já assinei: atualizar status"}
-        </button>
-      </div>
+    <div className="atualizar">
+      <button type="button" className="btn discreto" onClick={aoAtualizar} disabled={atualizando}>
+        <RefreshCw size={16} aria-hidden="true" />
+        {atualizando ? "Atualizando…" : "Já assinei: atualizar status"}
+      </button>
       {mensagem && (
-        <p className="bloqueio-mensagem" role="status">
+        <p className="nota" role="status">
           {mensagem}
         </p>
       )}
-    </section>
+    </div>
+  );
+}
+
+// Mostrado quando o plano não inclui o recurso. Esconder no front não é segurança:
+// o back também recusa com 403.
+export default function BloqueioPremium({ recurso }: { recurso: Recurso }) {
+  const plano = PLANO_DO_RECURSO[recurso] ?? "Premium";
+  return (
+    <div className="bloqueio">
+      <Lock size={18} aria-hidden="true" />
+      <span>Disponível no {plano}. A liberação é feita pelo seu enfermeiro.</span>
+      <Link to="/planos" className="link">
+        Ver planos
+      </Link>
+    </div>
   );
 }

@@ -32,28 +32,26 @@ export default function OrientacaoForm({ usuarioId, editando, onConcluir }: Prop
   }
 
   return (
-    <form className="adm-form" onSubmit={enviar}>
-      <label className="adm-campo">
+    <form className="formulario" onSubmit={enviar}>
+      <label className="campo">
         <span>Título</span>
         <input value={titulo} maxLength={100} onChange={(e) => setTitulo(e.target.value)} required />
       </label>
-      <label className="adm-campo">
+      <label className="campo">
         <span>Orientação</span>
-        <textarea rows={3} value={texto} maxLength={1000} onChange={(e) => setTexto(e.target.value)} required />
+        <textarea rows={6} value={texto} maxLength={1000} onChange={(e) => setTexto(e.target.value)} required />
       </label>
       {salvar.isError && (
-        <p className="erro-api" role="alert">
+        <p className="erro" role="alert">
           {getErrorMessage(salvar.error)}
         </p>
       )}
-      <div className="adm-linha-acoes">
-        {editando && (
-          <button type="button" className="adm-acao" onClick={onConcluir} disabled={salvar.isPending}>
-            Cancelar edição
-          </button>
-        )}
-        <button type="submit" className="adm-acao primaria" disabled={!valido || salvar.isPending}>
+      <div className="acoes">
+        <button type="submit" className="btn primario" disabled={!valido || salvar.isPending}>
           {salvar.isPending ? "Salvando..." : editando ? "Salvar orientação" : "Adicionar orientação"}
+        </button>
+        <button type="button" className="btn" onClick={onConcluir} disabled={salvar.isPending}>
+          Cancelar
         </button>
       </div>
     </form>

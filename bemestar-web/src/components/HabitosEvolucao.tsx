@@ -7,7 +7,7 @@ import { getErrorMessage } from "../services/apiError";
 import type { HabitosDia } from "../types/habito";
 import { dataISO, hojeISO } from "../utils/data";
 
-// Aba "Evolução" dos hábitos: o paciente vê os próprios registros por dia,
+// Seção "Evolução" dos hábitos: o paciente vê os próprios registros por dia,
 // a sequência de cuidado e quanto cada hábito apareceu no período.
 
 const PERIODOS = [
@@ -121,7 +121,7 @@ export default function HabitosEvolucao() {
         </div>
 
         <div className="evolucao-navegar">
-          <button type="button" className="app-icone-botao" onClick={() => andar(-1)} aria-label="Período anterior">
+          <button type="button" className="botao-icone" onClick={() => andar(-1)} aria-label="Período anterior">
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <span className="evolucao-intervalo">
@@ -129,7 +129,7 @@ export default function HabitosEvolucao() {
           </span>
           <button
             type="button"
-            className="app-icone-botao"
+            className="botao-icone"
             onClick={() => andar(1)}
             disabled={noPresente}
             aria-label="Próximo período"
@@ -139,12 +139,12 @@ export default function HabitosEvolucao() {
         </div>
       </div>
 
-      {isPending && <p className="habitos-aviso">Carregando sua evolução...</p>}
+      {isPending && <p className="estado">Carregando sua evolução...</p>}
 
       {isError && (
-        <div className="habitos-aviso" role="alert">
+        <div className="estado" role="alert">
           <p>{getErrorMessage(error)}</p>
-          <button type="button" className="btn-secundario" onClick={() => refetch()}>
+          <button type="button" className="btn" onClick={() => refetch()}>
             Tentar de novo
           </button>
         </div>
@@ -174,7 +174,7 @@ export default function HabitosEvolucao() {
           </dl>
 
           <section className="evolucao-cartao" aria-labelledby="evolucao-dias">
-            <h2 id="evolucao-dias">Dia a dia</h2>
+            <h3 id="evolucao-dias">Dia a dia</h3>
             <p className="evolucao-dica">Toque em um dia para ver o que você fez.</p>
             <ul className={`evolucao-grade ${dias > 7 ? "mes" : ""}`}>
               {data.map((d) => {
@@ -201,9 +201,9 @@ export default function HabitosEvolucao() {
 
             {dia && (
               <div className="evolucao-detalhe" aria-live="polite">
-                <h3>
+                <h4>
                   {dia.data === hoje ? "Hoje" : rotuloCurto(dia.data)} · {dia.concluidos} de {dia.total}
-                </h3>
+                </h4>
                 <ul>
                   {dia.habitos.map((h) => (
                     <li key={h.habito} className={h.concluido ? "feito" : ""}>
@@ -218,7 +218,7 @@ export default function HabitosEvolucao() {
           </section>
 
           <section className="evolucao-cartao" aria-labelledby="evolucao-habitos">
-            <h2 id="evolucao-habitos">Cada hábito</h2>
+            <h3 id="evolucao-habitos">Cada hábito</h3>
             <ul className="evolucao-habitos">
               {porHabito.map((h) => (
                 <li key={h.habito}>

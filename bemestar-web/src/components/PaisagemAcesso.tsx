@@ -1,6 +1,5 @@
 // Paisagem da tela de entrada: amanhecer num lago entre colinas (à noite, no tema escuro, vira lua).
-// Só SVG + CSS: as animações mexem apenas em transform/opacity (leve até em celular simples).
-// As cores vêm de variáveis CSS (acesso.css), então o mesmo desenho serve de dia e de noite.
+// SVG parado. As cores vêm de variáveis CSS (entrada.css), então o mesmo desenho serve de dia e de noite.
 
 // pinheiro estilizado com a base em (x, y) e altura proporcional a "escala"
 function pinheiro(x: number, y: number, escala: number) {
@@ -31,11 +30,6 @@ export default function PaisagemAcesso() {
             <stop offset="0.55" stopColor="var(--ceu-2)" />
             <stop offset="1" stopColor="var(--ceu-3)" />
           </linearGradient>
-          <linearGradient id="ceu-b" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--ceu-b1)" />
-            <stop offset="0.6" stopColor="var(--ceu-b2)" />
-            <stop offset="1" stopColor="var(--ceu-b3)" />
-          </linearGradient>
           <radialGradient id="brilho-sol">
             <stop offset="0" stopColor="var(--sol-brilho)" stopOpacity="0.85" />
             <stop offset="0.45" stopColor="var(--sol-brilho)" stopOpacity="0.28" />
@@ -51,9 +45,8 @@ export default function PaisagemAcesso() {
           </radialGradient>
         </defs>
 
-        {/* céu: duas camadas que se alternam (Entrar = amanhecer, Criar conta = manhã) */}
+        {/* céu */}
         <rect className="pa-ceu" width="1600" height="1000" fill="url(#ceu-a)" />
-        <rect className="pa-ceu pa-ceu-b" width="1600" height="1000" fill="url(#ceu-b)" />
 
         {/* estrelas (só aparecem à noite) */}
         <g className="pa-estrelas" fill="var(--estrela)">
@@ -66,19 +59,12 @@ export default function PaisagemAcesso() {
           ))}
         </g>
 
-        {/* sol (ou lua): nasce ao abrir a tela e o brilho "respira" a cada 8 s */}
+        {/* sol (ou lua) */}
         <g className="pa-sol">
           <g className="pa-sol-nasce">
             <circle className="pa-sol-brilho" cx="820" cy="610" r="380" fill="url(#brilho-sol)" />
             <circle className="pa-sol-disco" cx="820" cy="610" r="86" fill="var(--sol)" />
           </g>
-        </g>
-
-        {/* pássaros ao longe */}
-        <g className="pa-passaros" fill="none" stroke="var(--passaro)" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M0 0 q8 -8 16 0 q8 -8 16 0" />
-          <path d="M44 -18 q6 -6 12 0 q6 -6 12 0" />
-          <path d="M70 10 q5 -5 10 0 q5 -5 10 0" />
         </g>
 
         {/* montanhas ao fundo */}
@@ -88,7 +74,7 @@ export default function PaisagemAcesso() {
           d="M0 640 C 120 560 220 520 340 560 S 560 470 700 520 S 920 600 1040 545 S 1260 450 1380 520 S 1540 590 1600 560 V 1000 H 0 Z"
         />
 
-        {/* neblina que passa devagar entre as camadas */}
+        {/* neblina entre as camadas */}
         <ellipse className="pa-neblina" cx="500" cy="700" rx="640" ry="70" fill="url(#neblina-grad)" />
         <ellipse className="pa-neblina pa-neblina-2" cx="1200" cy="728" rx="560" ry="54" fill="url(#neblina-grad)" />
 
@@ -99,7 +85,7 @@ export default function PaisagemAcesso() {
           d="M0 722 C 160 664 300 650 460 690 S 760 760 920 702 S 1220 640 1380 690 S 1560 732 1600 712 V 1000 H 0 Z"
         />
 
-        {/* lago com o reflexo do sol tremulando */}
+        {/* lago com o reflexo do sol */}
         <rect className="pa-camada pa-lago" x="0" y="762" width="1600" height="238" fill="url(#lago)" />
         <g className="pa-reflexo">
           <rect x="745" y="770" width="150" height="4" rx="2" fill="var(--sol)" opacity="0.7" />
@@ -120,19 +106,6 @@ export default function PaisagemAcesso() {
           ))}
           {PINHEIROS_DIR.map(([x, y, s]) => (
             <path key={`d${x}`} d={pinheiro(x, y, s)} fill="var(--arvore)" />
-          ))}
-        </g>
-        {/* celular: o recorte mostra só o centro, então ganha margens e pinheiros próprios */}
-        <g className="pa-camada pa-perto pa-movel" fill="var(--monte-3)">
-          <path d="M540 872 C 600 848 660 856 702 884 S 770 950 800 1000 H 540 Z" />
-          <path d="M1060 862 C 1000 846 952 860 912 892 S 852 962 836 1000 H 1060 Z" />
-          {[
-            [584, 884, 0.78],
-            [636, 876, 0.62],
-            [1012, 872, 0.82],
-            [966, 884, 0.58],
-          ].map(([x, y, e]) => (
-            <path key={`m${x}`} d={pinheiro(x, y, e)} fill="var(--arvore)" />
           ))}
         </g>
       </svg>
