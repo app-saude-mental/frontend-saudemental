@@ -55,13 +55,10 @@
 .tabela-habitos .total { font-weight: 600; }
 
 /* ---------- Auditoria ---------- */
-.ponto-presenca { width: 10px; height: 10px; border: 2px solid var(--suave); border-radius: 50%; }
+.ponto-presenca { display: inline-block; width: 9px; height: 9px; margin-right: 2px; border: 2px solid var(--suave); border-radius: 50%; }
 .ponto-presenca.online { border-color: var(--primaria); background: var(--primaria); }
-.eventos { display: flex; flex-direction: column; border: 1px solid var(--linha); border-radius: var(--raio-g); background: var(--superficie); }
-.eventos li { display: flex; gap: var(--e3); padding: var(--e3) var(--e4); font-size: 0.875rem; }
-.eventos li + li { border-top: 1px solid var(--linha); }
-.eventos time { flex: none; width: 92px; color: var(--suave); }
-.resumo-semana { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
-.resumo-semana li { display: flex; flex-direction: column; align-items: center; padding: var(--e3); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); }
-.resumo-semana strong { color: var(--titulo); font-size: 1.375rem; }
-.resumo-semana span { color: var(--suave); font-size: 0.8125rem; }
+.posicao { min-width: 30px; font-weight: 600; }
+.resumo-acesso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
+.resumo-acesso li { display: flex; flex-direction: column; align-items: center; padding: var(--e3) var(--e2); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); text-align: center; }
+.resumo-acesso strong { color: var(--titulo); font-size: 1.25rem; }
+.resumo-acesso span { color: var(--suave); font-size: 0.8125rem; }

@@ -83,7 +83,7 @@ export const DETALHES_PLANO = {
       "Tudo o que o Premium Assinante oferece.",
       "Dúvidas direto com o enfermeiro, com a resposta dele no app. Você pode anexar foto ou PDF, como exames e receitas.",
       "Orientações personalizadas, escritas pelo enfermeiro só para você.",
-      "Acompanhamento: o enfermeiro vê seus hábitos, medicamentos, dúvidas e a atividade no app para orientar você melhor. O seu diário continua só seu.",
+      "Acompanhamento: o enfermeiro vê seus hábitos, medicamentos e dúvidas para orientar você melhor. O seu diário continua só seu.",
     ],
     rodape:
       "O valor é combinado na consulta. Seu diário emocional continua visível só para você.",
