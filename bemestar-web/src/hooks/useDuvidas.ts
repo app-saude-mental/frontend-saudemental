@@ -1,3 +1,4 @@
+import { registrar } from "../atividade/registro";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   atualizarDuvida,
@@ -23,7 +24,10 @@ export function useSalvarDuvida() {
   return useMutation({
     mutationFn: ({ id, dados }: { id?: number; dados: DuvidaRequest }) =>
       id ? atualizarDuvida(id, dados) : criarDuvida(dados),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
+    onSuccess: (_resposta, { id }) => {
+      if (!id) registrar("DUVIDA");
+      return queryClient.invalidateQueries({ queryKey: CHAVE });
+    },
   });
 }
 

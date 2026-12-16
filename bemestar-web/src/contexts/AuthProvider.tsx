@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "./authContext";
+import { registrarSaida } from "../atividade/registro";
 import { login, loginComGoogle, sairDeTodosNoServidor, sairNoServidor } from "../services/authService";
 import { renovarSessao } from "../services/renovacao";
 import { buscarMeuPerfil } from "../services/perfilService";
@@ -82,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   function sair() {
+    registrarSaida();
     const atual = lerSessao();
     limparSessao();
     queryClient.clear(); // não deixa os dados de uma pessoa na memória para a próxima

@@ -1,7 +1,9 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Headphones, House, Inbox, LayoutDashboard, ListChecks, MessageCircle, Users } from "lucide-react";
+import { BookOpen, Headphones, House, Inbox, LayoutDashboard, ListChecks, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { useRegistroAtividade } from "../atividade/useRegistroAtividade";
+import AvisoAtividade from "../components/AvisoAtividade";
 import AjudaAgora from "../components/AjudaAgora";
 import CelebracaoPlano from "../components/CelebracaoPlano";
 import Logo from "../components/Logo";
@@ -60,6 +62,13 @@ export default function AppLayout() {
   const abertas = ehAdmin ? (notificacoes.data?.total ?? 0) : 0;
   useSinalPendencias(abertas);
 
+  // auditoria: só começa depois que a pessoa vê o aviso (uma vez por aparelho e plano)
+  const paciente = usuario?.planoEfetivo.tipo === "PACIENTE";
+  const chaveAviso = `respire-aviso-atividade-${usuario?.id}-${paciente ? "paciente" : "geral"}`;
+  const [avisoAceito, setAvisoAceito] = useState("");
+  const aceitou = avisoAceito === chaveAviso || localStorage.getItem(chaveAviso) === "1";
+  useRegistroAtividade(!ehAdmin && !!usuario && aceitou, pathname);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -69,6 +78,7 @@ export default function AppLayout() {
         { to: "/admin", rotulo: "Visão geral", Icone: LayoutDashboard, fim: true },
         { to: "/admin/pendencias", rotulo: "Pendências", Icone: Inbox, contador: abertas },
         { to: "/admin/usuarios", rotulo: "Usuários", Icone: Users },
+        { to: "/admin/auditoria", rotulo: "Auditoria", Icone: ShieldCheck },
       ]
     : PACIENTE;
 
@@ -128,6 +138,16 @@ export default function AppLayout() {
       <Navegacao destinos={destinos} className="barra-inferior" />
       <MiniPlayer />
       {!ehAdmin && <CelebracaoPlano />}
+      {!ehAdmin && usuario && !aceitou && (
+        <AvisoAtividade
+          key={chaveAviso}
+          paciente={paciente}
+          onEntendi={() => {
+            localStorage.setItem(chaveAviso, "1");
+            setAvisoAceito(chaveAviso);
+          }}
+        />
+      )}
     </div>
   );
 }
