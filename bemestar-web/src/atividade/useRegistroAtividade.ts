@@ -1,28 +1,24 @@
 import { useEffect } from "react";
-import { enviar, ligarRegistro, registrar } from "./registro";
+import { api } from "../services/api";
 
 const INTERVALO_MS = 60_000; // o back considera "online" quem deu sinal nos últimos 2 min
 
-// Liga o registro enquanto a pessoa usa o app: sinal ao abrir, a cada minuto e ao sair da aba.
-export function useRegistroAtividade(ativo: boolean, caminho: string) {
+// Sinal de "app aberto": serve para online, último acesso e tempo de uso. Não envia
+// nada sobre o que a pessoa faz. Falhas são ignoradas: nunca podem atrapalhar o app.
+export function useRegistroAtividade(ativo: boolean) {
   useEffect(() => {
     if (!ativo) return;
-    ligarRegistro(true);
-    registrar("APP_ABERTO");
-    enviar();
-    const sinal = () => {
-      if (document.visibilityState === "visible") enviar();
+    const enviar = () => {
+      api.post("/atividade").catch(() => undefined);
     };
-    const id = window.setInterval(sinal, INTERVALO_MS);
-    document.addEventListener("visibilitychange", enviar);
+    enviar();
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") enviar();
+    }, INTERVALO_MS);
+    document.addEventListener("visibilitychange", enviar); // conta o trecho até sair da aba
     return () => {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", enviar);
-      ligarRegistro(false);
     };
   }, [ativo]);
-
-  useEffect(() => {
-    if (ativo) registrar("TELA", caminho.split("/")[1]);
-  }, [ativo, caminho]);
 }

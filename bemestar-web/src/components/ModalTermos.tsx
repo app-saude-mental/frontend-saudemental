@@ -72,10 +72,9 @@ export default function ModalTermos({ aberto, onFechar, onAceitar }: ModalTermos
           <h3>5. Compartilhamento</h3>
           <p>
             Não vendemos seus dados. O enfermeiro responsável pelo Respire vê seu nome, e-mail,
-            plano, hábitos, medicamentos e dúvidas para acompanhar você, além de quando você usou o app
-            pela última vez. No Premium Paciente ele vê também a atividade no app (telas abertas, sons
-            ouvidos, hábitos marcados e envios), guardada por 90 dias. O seu diário emocional é
-            visível só para você. Se você entrar com o Google, recebemos dele apenas seu nome e
+            plano, hábitos, medicamentos e dúvidas para acompanhar você, além do seu acesso ao app (se
+            está online, último acesso, quantidade de acessos e minutos de uso, guardados por 90
+            dias); o seu diário emocional é visível só para você. Se você entrar com o Google, recebemos dele apenas seu nome e
             e-mail. Os dados ficam em servidores de hospedagem contratados para manter o
             aplicativo funcionando, e podem ser informados a autoridades quando a lei exigir.
           </p>

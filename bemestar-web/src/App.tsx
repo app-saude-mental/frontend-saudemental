@@ -20,7 +20,6 @@ const Instalar = lazy(() => import("./pages/Instalar"));
 const Planos = lazy(() => import("./pages/Planos"));
 const SerPremium = lazy(() => import("./pages/SerPremium"));
 const Auditoria = lazy(() => import("./pages/admin/Auditoria"));
-const AuditoriaDetalhe = lazy(() => import("./pages/admin/AuditoriaDetalhe"));
 const Pendencias = lazy(() => import("./pages/admin/Pendencias"));
 const UsuarioDetalhe = lazy(() => import("./pages/admin/UsuarioDetalhe"));
 const Usuarios = lazy(() => import("./pages/admin/Usuarios"));
@@ -62,7 +61,6 @@ export default function App() {
             <Route path="/admin" element={<VisaoGeral />} />
             <Route path="/admin/pendencias" element={<Pendencias />} />
             <Route path="/admin/auditoria" element={<Auditoria />} />
-            <Route path="/admin/auditoria/:id" element={<AuditoriaDetalhe />} />
             <Route path="/admin/usuarios" element={<Usuarios />} />
             <Route path="/admin/usuarios/:id" element={<UsuarioDetalhe />} />
             <Route path="/admin/duvidas" element={<RedirecionarPendencias tipo="duvidas" />} />

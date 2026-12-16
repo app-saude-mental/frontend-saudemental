@@ -62,12 +62,11 @@ export default function AppLayout() {
   const abertas = ehAdmin ? (notificacoes.data?.total ?? 0) : 0;
   useSinalPendencias(abertas);
 
-  // auditoria: só começa depois que a pessoa vê o aviso (uma vez por aparelho e plano)
-  const paciente = usuario?.planoEfetivo.tipo === "PACIENTE";
-  const chaveAviso = `respire-aviso-atividade-${usuario?.id}-${paciente ? "paciente" : "geral"}`;
+  // registro de acesso: só começa depois que a pessoa vê o aviso (uma vez por aparelho)
+  const chaveAviso = `respire-aviso-acesso-${usuario?.id}`;
   const [avisoAceito, setAvisoAceito] = useState("");
   const aceitou = avisoAceito === chaveAviso || localStorage.getItem(chaveAviso) === "1";
-  useRegistroAtividade(!ehAdmin && !!usuario && aceitou, pathname);
+  useRegistroAtividade(!ehAdmin && !!usuario && aceitou);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -141,7 +140,6 @@ export default function AppLayout() {
       {!ehAdmin && usuario && !aceitou && (
         <AvisoAtividade
           key={chaveAviso}
-          paciente={paciente}
           onEntendi={() => {
             localStorage.setItem(chaveAviso, "1");
             setAvisoAceito(chaveAviso);

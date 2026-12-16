@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowDown, ExternalLink, Headphones, Lock, Pause, Play, Square, Volume2 } from "lucide-react";
-import { registrar } from "../atividade/registro";
 import { useSom, useTempoRestante } from "../contexts/useSom";
 import { DICAS_GERAIS } from "../data/dicasGerais";
 import { PODCAST } from "../data/podcast";
@@ -190,7 +189,7 @@ export default function MomentoPazPage() {
           </section>
 
           <div className="atalhos">
-            <a className="btn" href={PODCAST.url} onClick={() => registrar("PODCAST")} target="_blank" rel="noopener noreferrer">
+            <a className="btn" href={PODCAST.url} target="_blank" rel="noopener noreferrer">
               <Headphones size={17} aria-hidden="true" /> Podcast
               <ExternalLink size={14} aria-hidden="true" />
               <span className="sr-only"> (abre em outra aba)</span>
@@ -248,7 +247,7 @@ export default function MomentoPazPage() {
             <h3>{PODCAST.titulo}</h3>
             <p>{PODCAST.descricao}</p>
           </div>
-          <a className="btn primario" href={PODCAST.url} onClick={() => registrar("PODCAST")} target="_blank" rel="noopener noreferrer">
+          <a className="btn primario" href={PODCAST.url} target="_blank" rel="noopener noreferrer">
             Ouvir <ExternalLink size={15} aria-hidden="true" />
             <span className="sr-only"> (abre em outra aba)</span>
           </a>
