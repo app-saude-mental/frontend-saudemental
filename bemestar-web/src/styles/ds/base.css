@@ -45,8 +45,16 @@ button:disabled { cursor: not-allowed; }
   white-space: nowrap;
 }
 
-/* única transição de tela: um fade curto */
-.entra { animation: fade 0.18s ease both; }
+/* troca de tela: aparece subindo de leve. Só opacidade e transform (leves no celular).
+   "backwards": sem transform depois do fim, para não prender elementos fixos. */
+.entra { animation: entra 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* toques respondem na hora, com um leve afundar */
+button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, .btn, .nav-item { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease; }
+button:not(:disabled):active, a.btn:active { transform: scale(0.97); }
+.barra span { transition: width 0.4s ease; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {

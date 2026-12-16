@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Headphones, House, Inbox, LayoutDashboard, ListChecks, MessageCircle, Users } from "lucide-react";
@@ -119,7 +119,9 @@ export default function AppLayout() {
       <main id="conteudo" className="conteudo">
         {/* a key reinicia o fade curto a cada troca de tela */}
         <div key={pathname} className="entra">
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

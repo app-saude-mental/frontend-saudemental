@@ -5,7 +5,7 @@ import MarcaCarregando from "../components/MarcaCarregando";
 const ENTRADA_MS = 150; // fade entrando (igual ao CSS)
 const SAIDA_MS = 150; // fade saindo (igual ao CSS)
 const MINIMO_MS = 250; // tempo mínimo na tela: evita um "piscar" quando a ação é instantânea
-const FINAL_MS = 600; // tempo mostrando a mensagem final
+const FINAL_MS = 350; // tempo mostrando a mensagem final
 
 const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

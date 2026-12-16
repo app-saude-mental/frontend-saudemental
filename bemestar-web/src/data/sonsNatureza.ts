@@ -1,6 +1,6 @@
 // Catálogo da tela "Momento de paz": sons separados por categoria.
-// Todos são gerados no navegador (src/audio); aqui ficam só os dados de interface.
-// Para trocar um som por um MP3 real depois, basta mudar a fábrica dele em src/audio/sons.ts.
+// Uns são gerados no navegador, outros são gravações em public/sons; aqui ficam só os dados de interface.
+// Para trocar um som por um MP3, basta usar arquivo("nome") na fábrica dele em src/audio/sons.ts.
 
 export type CategoriaId = "natureza" | "meditar" | "dormir" | "concentracao" | "sensorial";
 
@@ -16,10 +16,12 @@ export type SomId =
   | "vento"
   | "cachoeira"
   | "telhado"
+  | "floresta"
   // meditar
   | "tigelas"
   | "drone"
   | "sinos"
+  | "meditacao"
   // dormir / insônia
   | "chuvaLenta"
   | "marromProfundo"
@@ -28,6 +30,7 @@ export type SomId =
   | "piano"
   | "alfaFoco"
   | "fluxo"
+  | "lofi"
   // ruído sensorial (cancelamento de ruído)
   | "ruidoBranco"
   | "ruidoRosa"
@@ -56,6 +59,7 @@ export const CATEGORIAS: Categoria[] = [
       { id: "chuva", rotulo: "Chuva", nome: "Chuva" },
       { id: "mar", rotulo: "Mar", nome: "Ondas do mar em ritmo lento" },
       { id: "trovoada", rotulo: "Trovoada", nome: "Chuva com trovão" },
+      { id: "floresta", rotulo: "Floresta", nome: "Sons da floresta" },
       { id: "passaros", rotulo: "Pássaros", nome: "Pássaros cantando de fundo" },
       { id: "rio", rotulo: "Rio", nome: "Rio" },
       { id: "cachoeira", rotulo: "Cachoeira", nome: "Cachoeira" },
@@ -73,6 +77,7 @@ export const CATEGORIAS: Categoria[] = [
       { id: "tigelas", rotulo: "Tigelas", nome: "Tigelas tibetanas" },
       { id: "drone", rotulo: "Om", nome: "Tom contínuo (om)" },
       { id: "sinos", rotulo: "Sinos de vento", nome: "Sinos de vento" },
+      { id: "meditacao", rotulo: "Meditação", nome: "Música para meditação" },
     ],
   },
   {
@@ -91,6 +96,7 @@ export const CATEGORIAS: Categoria[] = [
     descricao: "Fundo calmo para estudar ou trabalhar.",
     sons: [
       { id: "piano", rotulo: "Piano ambiente", nome: "Piano ambiente" },
+      { id: "lofi", rotulo: "Lo-fi", nome: "Lo-fi para concentração" },
       { id: "fluxo", rotulo: "Fluxo", nome: "Atmosfera suave para foco" },
       { id: "alfaFoco", rotulo: "Ondas alfa", nome: "Ondas alfa (foco relaxado)", fone: true },
     ],
@@ -120,8 +126,8 @@ export function categoriaDoSom(id: SomId): CategoriaId {
 
 export const SOM_INICIAL: SomId = "chuva";
 
-// Plano Gratuito: 2 sons de cada categoria (10 no total). Os demais (22 no total) exigem SONS_COMPLETOS.
-// Limite apenas de interface: os sons são gerados no navegador, sem passar pelo servidor.
+// Plano Gratuito: 2 sons de cada categoria (10 no total). Os demais (25 no total) exigem SONS_COMPLETOS.
+// Limite apenas de interface: os sons rodam no navegador, sem conferência no servidor.
 export const SONS_GRATUITOS: SomId[] = [
   "chuva", "mar", // natureza
   "tigelas", "sinos", // meditar

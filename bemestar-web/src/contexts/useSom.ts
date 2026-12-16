@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { SomContext } from "./somContext";
+import { SomContext, TempoContext } from "./somContext";
 
 export function useSom() {
   const contexto = useContext(SomContext);
@@ -7,4 +7,9 @@ export function useSom() {
     throw new Error("useSom deve ser usado dentro de <SomProvider>");
   }
   return contexto;
+}
+
+// Tempo restante do som, em ms. Use só no componente que mostra o relógio.
+export function useTempoRestante() {
+  return useContext(TempoContext);
 }

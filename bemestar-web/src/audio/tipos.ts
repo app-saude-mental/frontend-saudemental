@@ -3,6 +3,8 @@
 export interface SomAmbiente {
   saida: AudioNode;
   parar(): void;
+  // só nos sons gravados: resolve quando começa a tocar, falha se o arquivo não carregar
+  pronto?: Promise<void>;
 }
 
 // Cada som é criado por uma fábrica. Para trocar um som gerado por um arquivo

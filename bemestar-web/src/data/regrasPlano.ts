@@ -68,7 +68,7 @@ export const DETALHES_PLANO = {
       "Para quem quer ir além e ainda não fez a consulta com o enfermeiro: mais recursos para a sua rotina de cuidado.",
     itens: [
       "Tudo o que o plano Gratuito oferece.",
-      "Todos os 22 sons: natureza, meditação, sono, concentração e ruído sensorial.",
+      "Todos os 25 sons: natureza, meditação, sono, concentração e ruído sensorial.",
       "Temporizador de 30 e 60 minutos ou sem limite, ótimo para dormir.",
       "Evolução dos hábitos em 30 dias, para ver o seu progresso no mês.",
       "Medicamentos organizados por horário do dia.",

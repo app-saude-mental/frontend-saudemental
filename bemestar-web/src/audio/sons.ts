@@ -3,6 +3,7 @@
 // Cada fábrica monta seu grafo num Coletor, que libera tudo em parar().
 
 import type { SomId } from "../data/sonsNatureza";
+import { arquivo } from "./arquivo";
 import { aleatorio, criarColetor, type Coletor } from "./ruido";
 import { borbulhar, chuva, gota, sala, toque } from "./agua";
 import { FABRICAS_MUSICAIS } from "./sonsMusicais";
@@ -63,45 +64,6 @@ function nota(
 // A receita fica em agua.ts: fundo baixo + chuvisco + gotas com o "plic" tonal.
 function camadasChuva(c: Coletor, nivel: number) {
   chuva(c, { nivel, densidade: 1, brilho: 1, fundo: 1 });
-}
-
-// ---------- 2. Chuva com trovão ----------
-function trovao(c: Coletor, t: number) {
-  const { ctx } = c;
-  const distante = Math.random() < 0.5;
-  const pico = distante ? 0.25 : 0.55; // limitado para não assustar
-  const duracao = aleatorio(4, 7);
-
-  const fonte = ctx.createBufferSource();
-  fonte.buffer = c.buffer("marrom");
-
-  const lp = ctx.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.Q.value = 0.7;
-  lp.frequency.setValueAtTime(distante ? 150 : 220, t);
-  lp.frequency.exponentialRampToValueAtTime(distante ? 70 : 90, t + duracao);
-
-  // 2 a 4 "estalos" no começo, depois decaimento longo
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  const picos = Math.floor(aleatorio(2, 5));
-  const janela = aleatorio(0.3, 0.8);
-  for (let i = 0; i < picos; i++) {
-    const v = pico * aleatorio(0.6, 1);
-    g.gain.exponentialRampToValueAtTime(v, t + (janela * (i + 0.5)) / picos);
-    if (i < picos - 1) g.gain.exponentialRampToValueAtTime(v * 0.45, t + (janela * (i + 1)) / picos);
-  }
-  g.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
-
-  fonte.connect(lp).connect(g).connect(c.saida);
-  const offset = Math.random() * Math.max(0, fonte.buffer.duration - duracao - 0.1);
-  fonte.start(t, offset);
-  fonte.stop(t + duracao + 0.05);
-  fonte.onended = () => {
-    fonte.disconnect();
-    lp.disconnect();
-    g.disconnect();
-  };
 }
 
 // ---------- 3. Pássaros ----------
@@ -235,13 +197,12 @@ export const FABRICAS: Record<SomId, FabricaSom> = {
     });
   }),
 
-  trovoada: fabrica((c) => {
-    camadasChuva(c, 0.9);
-    c.processo(aleatorio(4, 10), (t) => {
-      trovao(c, t);
-      return aleatorio(15, 35);
-    });
-  }),
+  // gravações (public/sons)
+  trovoada: arquivo("trovoada"),
+  lareira: arquivo("lareira"),
+  floresta: arquivo("floresta"),
+  meditacao: arquivo("meditacao"),
+  lofi: arquivo("lofi"),
 
   passaros: fabrica((c) => {
     // leito de folhagem/vento bem baixo
@@ -262,39 +223,6 @@ export const FABRICAS: Record<SomId, FabricaSom> = {
     c.lfo(0.13, 0.02, corrente.gain);
     c.ruido("rosa").connect(c.filtro("bandpass", 1400, 0.6)).connect(corrente).connect(c.saida);
     borbulhar(c, { nivel: 1, densidade: 1, grave: 1 });
-  }),
-
-  lareira: fabrica((c) => {
-    // rumor do fogo
-    const rumor = c.ganho(0.25);
-    c.lfo(0.3, 0.05, rumor.gain);
-    c.ruido("marrom").connect(c.filtro("lowpass", 400)).connect(rumor).connect(c.saida);
-
-    // estalos (intervalos com distribuição exponencial, média ~150 ms)
-    c.processo(0.1, (t) => {
-      c.rajada(t, {
-        duracao: aleatorio(0.002, 0.02),
-        ganho: aleatorio(0.03, 0.15),
-        filtro: "highpass",
-        freq: aleatorio(1500, 3000),
-        q: 0.7,
-        pan: aleatorio(-0.5, 0.5),
-      });
-      return Math.min(1.2, -Math.log(1 - Math.random()) * 0.15);
-    });
-
-    // "pops" mais fortes e espaçados
-    c.processo(1, (t) => {
-      c.rajada(t, {
-        duracao: aleatorio(0.01, 0.04),
-        ganho: aleatorio(0.15, 0.3),
-        filtro: "bandpass",
-        freq: aleatorio(800, 1500),
-        q: 1.5,
-        pan: aleatorio(-0.5, 0.5),
-      });
-      return aleatorio(2, 6);
-    });
   }),
 
   mar: fabrica((c) => {
