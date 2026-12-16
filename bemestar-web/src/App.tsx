@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AuthShell from "./layouts/AuthShell";
 import AppLayout from "./layouts/AppLayout";
@@ -5,20 +6,23 @@ import DiarioPage from "./pages/Diario";
 import EnfermeiroPage from "./pages/Enfermeiro";
 import HabitosPage from "./pages/Habitos";
 import InicioPage from "./pages/Inicio";
-import Instalar from "./pages/Instalar";
 import MomentoPazPage from "./pages/MomentoPaz";
 import PerfilPage from "./pages/Perfil";
-import Planos from "./pages/Planos";
-import SerPremium from "./pages/SerPremium";
-import Pendencias from "./pages/admin/Pendencias";
-import UsuarioDetalhe from "./pages/admin/UsuarioDetalhe";
-import Usuarios from "./pages/admin/Usuarios";
-import VisaoGeral from "./pages/admin/VisaoGeral";
 import Inicio from "./routes/Inicio";
 import LayoutInstalar from "./routes/LayoutInstalar";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RedirecionarPendencias from "./routes/RedirecionarPendencias";
 import RequerAdmin from "./routes/RequerAdmin";
+
+// Telas pouco usadas (e o painel do enfermeiro) só são baixadas quando abertas.
+// O service worker guarda todos os arquivos do build, então funcionam offline.
+const Instalar = lazy(() => import("./pages/Instalar"));
+const Planos = lazy(() => import("./pages/Planos"));
+const SerPremium = lazy(() => import("./pages/SerPremium"));
+const Pendencias = lazy(() => import("./pages/admin/Pendencias"));
+const UsuarioDetalhe = lazy(() => import("./pages/admin/UsuarioDetalhe"));
+const Usuarios = lazy(() => import("./pages/admin/Usuarios"));
+const VisaoGeral = lazy(() => import("./pages/admin/VisaoGeral"));
 
 export default function App() {
   return (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "./useAuth";
-import { SomContext, type EstadoSom, type SomContextData } from "./somContext";
+import { SomContext, TempoContext, type EstadoSom, type SomContextData } from "./somContext";
 import {
   DURACAO_GRATUITA_MAX_MIN,
   DURACAO_PADRAO_MINUTOS,
@@ -167,7 +167,6 @@ export function SomProvider({ children }: { children: ReactNode }) {
       volume,
       duracaoMin,
       duracaoLiberada,
-      restanteMs: timer.restanteMs,
       ciclo,
       somLiberado,
       alternar,
@@ -185,7 +184,6 @@ export function SomProvider({ children }: { children: ReactNode }) {
       volume,
       duracaoMin,
       duracaoLiberada,
-      timer.restanteMs,
       ciclo,
       somLiberado,
       alternar,
@@ -196,5 +194,9 @@ export function SomProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <SomContext.Provider value={valor}>{children}</SomContext.Provider>;
+  return (
+    <SomContext.Provider value={valor}>
+      <TempoContext.Provider value={timer.restanteMs}>{children}</TempoContext.Provider>
+    </SomContext.Provider>
+  );
 }

@@ -131,7 +131,8 @@ export function usePaisagemSonora(volumeInicial: number) {
       const e = audio.current;
       try {
         if (!e.ctx || !e.mestre) {
-          const ctx = new Construtor();
+          // "playback": mais memória de reserva, o som não falha quando a tela trabalha
+          const ctx = new Construtor({ latencyHint: "playback" });
           const limitador = ctx.createDynamicsCompressor();
           limitador.threshold.value = -12;
           limitador.knee.value = 6;
@@ -148,11 +149,18 @@ export function usePaisagemSonora(volumeInicial: number) {
         const ctx = e.ctx;
         const mestre = e.mestre;
         cancelarSuspensao();
-        if (ctx.state !== "running") await ctx.resume();
-        if (audio.current.ctx !== ctx) return false; // a página foi fechada durante o resume
-
+        // sem "await" antes de criar a voz: o play() precisa acontecer dentro do clique
+        const retomada = ctx.state !== "running" ? ctx.resume() : undefined;
         if (e.voz) retirarVoz(e.voz, 0.3);
+        e.voz = null;
         const voz = criarVoz(ctx, mestre, id);
+        try {
+          await Promise.all([retomada, voz.som.pronto]);
+        } catch (falha) {
+          liberarVoz(voz);
+          throw falha;
+        }
+        if (audio.current.ctx !== ctx) return false; // a página foi fechada enquanto carregava
         rampa(voz.ganho.gain, ctx, 1, FADE_ENTRADA);
         e.voz = voz;
         return true;
@@ -170,6 +178,7 @@ export function usePaisagemSonora(volumeInicial: number) {
       const e = audio.current;
       if (!e.ctx || !e.mestre || !e.voz) return;
       const nova = criarVoz(e.ctx, e.mestre, id);
+      nova.som.pronto?.catch(() => setErro(MENSAGEM_FALHA));
       rampa(nova.ganho.gain, e.ctx, 1, FADE_TROCA);
       retirarVoz(e.voz, FADE_TROCA);
       e.voz = nova;

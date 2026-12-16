@@ -15,7 +15,7 @@ export const BENEFICIOS: Beneficio[] = [
   { texto: "Diário emocional privado", gratuito: true, assinante: true, paciente: true },
   { texto: "Hábitos do dia", gratuito: true, assinante: true, paciente: true },
   { texto: "Evolução dos hábitos", gratuito: "7 dias", assinante: "7 e 30 dias", paciente: "7 e 30 dias" },
-  { texto: "Sons para acalmar, dormir e focar", gratuito: "10 sons", assinante: "22 sons", paciente: "22 sons" },
+  { texto: "Sons para acalmar, dormir e focar", gratuito: "10 sons", assinante: "25 sons", paciente: "25 sons" },
   { texto: "Temporizador do Momento de paz", gratuito: "até 20 min", assinante: "até 60 min ou sem limite", paciente: "até 60 min ou sem limite" },
   { texto: "Dicas, podcast e botão \"Ajuda agora\"", gratuito: true, assinante: true, paciente: true },
   { texto: "Medicamentos organizados por horário", gratuito: false, assinante: true, paciente: true },

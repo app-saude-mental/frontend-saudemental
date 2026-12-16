@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowDown, ExternalLink, Headphones, Lock, Pause, Play, Square, Volume2 } from "lucide-react";
-import { useSom } from "../contexts/useSom";
+import { useSom, useTempoRestante } from "../contexts/useSom";
 import { DICAS_GERAIS } from "../data/dicasGerais";
 import { PODCAST } from "../data/podcast";
 import { CATEGORIAS, infoDoSom, type SomId } from "../data/sonsNatureza";
@@ -22,6 +22,20 @@ function formatarTempo(ms: number) {
   const minutos = Math.floor(total / 60);
   const segundos = total % 60;
   return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+}
+
+function Relogio() {
+  return <>{formatarTempo(useTempoRestante())} restantes</>;
+}
+
+// leitor de tela: avisa só quando muda o minuto
+function AnuncioMinutos({ ativo }: { ativo: boolean }) {
+  const minutos = Math.ceil(useTempoRestante() / MS_POR_MINUTO);
+  return (
+    <p className="sr-only" aria-live="polite">
+      {ativo ? `${minutos} ${minutos === 1 ? "minuto restante" : "minutos restantes"}.` : ""}
+    </p>
+  );
 }
 
 // Meditar: player, sons (tocar no som já toca) e Autocuidado (podcast e dicas).
@@ -92,12 +106,6 @@ export default function MomentoPazPage() {
   }
 
   const rotuloBotao = tocando ? "Pausar" : estado === "pausado" ? "Continuar" : "Começar";
-  const minutosRestantes = Math.ceil(som.restanteMs / MS_POR_MINUTO);
-  const anuncioMinutos =
-    tocando && duracaoMin !== null
-      ? `${minutosRestantes} ${minutosRestantes === 1 ? "minuto restante" : "minutos restantes"}.`
-      : "";
-
   return (
     <div className="tela larga meditar">
       <TituloPagina titulo="Meditar" sub="Toque em um som e respire. Ele continua enquanto você usa o app." />
@@ -129,7 +137,7 @@ export default function MomentoPazPage() {
               </button>
               <div className="player-info">
                 <strong>{somAtual.nome}</strong>
-                <span role="timer">{duracaoMin === null ? "Sem limite de tempo" : `${formatarTempo(som.restanteMs)} restantes`}</span>
+                <span role="timer">{duracaoMin === null ? "Sem limite de tempo" : <Relogio />}</span>
                 {tocando && <span className="player-respira">{respiracao === "inspire" ? "Inspire…" : "Expire…"}</span>}
                 {estado === "concluido" && <span className="player-respira">Meditação concluída. Respire…</span>}
                 {somAtual.fone && (
@@ -259,9 +267,7 @@ export default function MomentoPazPage() {
       <p className="sr-only" aria-live="polite">
         {anuncio}
       </p>
-      <p className="sr-only" aria-live="polite">
-        {anuncioMinutos}
-      </p>
+      <AnuncioMinutos ativo={tocando && duracaoMin !== null} />
     </div>
   );
 }

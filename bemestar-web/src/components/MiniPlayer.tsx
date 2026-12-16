@@ -1,11 +1,15 @@
 import { Link, useLocation } from "react-router-dom";
 import { Pause, Play, X } from "lucide-react";
-import { useSom } from "../contexts/useSom";
+import { useSom, useTempoRestante } from "../contexts/useSom";
 import { infoDoSom } from "../data/sonsNatureza";
 
 function formatarTempo(ms: number) {
   const total = Math.ceil(ms / 1000);
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function Relogio() {
+  return <>{formatarTempo(useTempoRestante())}</>;
 }
 
 // Barra embaixo da tela enquanto um som está tocando ou pausado.
@@ -24,7 +28,7 @@ export default function MiniPlayer() {
       <Link to="/meditacao" className="mini-player-info">
         <strong>{nome}</strong>
         <span>
-          {som.duracaoMin === null ? "Sem limite" : formatarTempo(som.restanteMs)}
+          {som.duracaoMin === null ? "Sem limite" : <Relogio />}
           {!tocando && " · pausado"}
         </span>
       </Link>

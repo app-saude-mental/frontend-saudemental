@@ -13,7 +13,6 @@ export interface SomContextData {
   volume: number;
   duracaoMin: number | null; // null = sem limite
   duracaoLiberada: (minutos: number | null) => boolean; // o plano permite esta duração?
-  restanteMs: number;
   ciclo: number; // muda a cada início/retomada (reinicia a animação de respiração em fase)
   somLiberado: (id: SomId) => boolean;
   alternar: () => Promise<void>; // começar / pausar / continuar
@@ -24,3 +23,6 @@ export interface SomContextData {
 }
 
 export const SomContext = createContext<SomContextData | undefined>(undefined);
+
+// Separado de propósito: muda a cada segundo e só o relógio precisa redesenhar.
+export const TempoContext = createContext(0);
