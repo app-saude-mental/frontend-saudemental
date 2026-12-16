@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "./useAuth";
+import { registrar } from "../atividade/registro";
 import { SomContext, TempoContext, type EstadoSom, type SomContextData } from "./somContext";
 import {
   DURACAO_GRATUITA_MAX_MIN,
@@ -49,6 +50,25 @@ export function SomProvider({ children }: { children: ReactNode }) {
   );
   // se o plano acabou e a duração escolhida ficou bloqueada, volta ao padrão
   const duracaoMin = duracaoLiberada(duracaoEscolhida) ? duracaoEscolhida : DURACAO_PADRAO_MINUTOS;
+
+  // auditoria: quanto tempo cada som tocou (fecha o trecho ao parar, trocar ou sair da aba)
+  useEffect(() => {
+    if (estado !== "tocando") return;
+    let inicio = Date.now();
+    const fechar = () => {
+      const segundos = Math.round((Date.now() - inicio) / 1000);
+      inicio = Date.now();
+      if (segundos >= 5) registrar("SOM", somId, segundos);
+    };
+    const aoEsconder = () => {
+      if (document.visibilityState === "hidden") fechar();
+    };
+    document.addEventListener("visibilitychange", aoEsconder);
+    return () => {
+      document.removeEventListener("visibilitychange", aoEsconder);
+      fechar();
+    };
+  }, [estado, somId]);
 
   const aoTerminar = useCallback(() => {
     encerrar();

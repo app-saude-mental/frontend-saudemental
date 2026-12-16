@@ -1,3 +1,4 @@
+import { registrar } from "../atividade/registro";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   atualizarMedicamento,
@@ -24,7 +25,10 @@ export function useSalvarMedicamento() {
   return useMutation({
     mutationFn: ({ id, dados }: { id?: number; dados: MedicamentoRequest }) =>
       id ? atualizarMedicamento(id, dados) : criarMedicamento(dados),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE }),
+    onSuccess: (_resposta, { id }) => {
+      if (!id) registrar("MEDICAMENTO");
+      return queryClient.invalidateQueries({ queryKey: CHAVE });
+    },
   });
 }
 

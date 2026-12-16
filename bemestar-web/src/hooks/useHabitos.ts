@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buscarHabitosDoDia, buscarHistoricoHabitos, marcarHabito } from "../services/habitoService";
 import type { Habito, HabitosDia } from "../types/habito";
+import { registrar } from "../atividade/registro";
 
 export function useHabitosDoDia(data: string) {
   return useQuery({
@@ -42,6 +43,10 @@ export function useMarcarHabito(data: string) {
         });
       }
       return { anterior };
+    },
+
+    onSuccess: (_resposta, { habito, concluido }) => {
+      if (concluido) registrar("HABITO", habito);
     },
 
     // se o back recusou, volta ao que era
