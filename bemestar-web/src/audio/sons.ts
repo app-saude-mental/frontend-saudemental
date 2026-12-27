@@ -1,11 +1,11 @@
-// Receitas de todos os sons do "Momento de paz", gerados com Web Audio API.
-// Natureza e chuva ficam aqui; meditar, concentração e ruídos em sonsMusicais.ts.
+// Sons do "Momento de paz": gravações (arquivo) e receitas geradas com Web Audio API.
+// Os gerados de natureza ficam aqui; meditar, sono, foco e ruídos em sonsMusicais.ts.
 // Cada fábrica monta seu grafo num Coletor, que libera tudo em parar().
 
 import type { SomId } from "../data/sonsNatureza";
 import { arquivo } from "./arquivo";
 import { aleatorio, criarColetor, type Coletor } from "./ruido";
-import { borbulhar, chuva, gota, sala, toque } from "./agua";
+import { chuva, gota, sala, toque } from "./agua";
 import { FABRICAS_MUSICAIS } from "./sonsMusicais";
 import type { FabricaSom } from "./tipos";
 
@@ -17,111 +17,9 @@ function fabrica(montar: (c: Coletor) => void): FabricaSom {
   };
 }
 
-// Nota tonal curta (canto de pássaro). Desconecta a si mesma ao terminar.
-function nota(
-  c: Coletor,
-  t: number,
-  o: { f0: number; f1: number; duracao: number; ganho: number; pan: number; vibrato: number },
-) {
-  const { ctx } = c;
-  const osc = ctx.createOscillator();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(o.f0, t);
-  osc.frequency.exponentialRampToValueAtTime(o.f1, t + o.duracao);
-
-  const vib = ctx.createOscillator();
-  vib.frequency.value = aleatorio(20, 30);
-  const vibGanho = ctx.createGain();
-  vibGanho.gain.value = o.vibrato;
-  vib.connect(vibGanho).connect(osc.frequency);
-
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0.0001, t);
-  env.gain.exponentialRampToValueAtTime(o.ganho, t + 0.01);
-  env.gain.exponentialRampToValueAtTime(0.0001, t + o.duracao);
-
-  // sem suporte a StereoPanner: a nota segue em mono
-  const pan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
-  if (pan) pan.pan.value = o.pan;
-
-  osc.connect(env);
-  if (pan) env.connect(pan).connect(c.saida);
-  else env.connect(c.saida);
-  osc.start(t);
-  vib.start(t);
-  osc.stop(t + o.duracao + 0.02);
-  vib.stop(t + o.duracao + 0.02);
-  osc.onended = () => {
-    osc.disconnect();
-    vib.disconnect();
-    vibGanho.disconnect();
-    env.disconnect();
-    pan?.disconnect();
-  };
-}
-
-// ---------- 1. Chuva ----------
-// A receita fica em agua.ts: fundo baixo + chuvisco + gotas com o "plic" tonal.
-function camadasChuva(c: Coletor, nivel: number) {
-  chuva(c, { nivel, densidade: 1, brilho: 1, fundo: 1 });
-}
-
-// ---------- 3. Pássaros ----------
-const ESPECIES = [
-  // trinado
-  { fMin: 2800, fMax: 4200, notas: [3, 6], duracao: [0.06, 0.11], pausa: [0.07, 0.14], fator: 1.25 },
-  // assobio descendente
-  { fMin: 2000, fMax: 3200, notas: [2, 3], duracao: [0.12, 0.2], pausa: [0.15, 0.3], fator: 0.75 },
-  // piado agudo
-  { fMin: 3800, fMax: 5000, notas: [3, 5], duracao: [0.04, 0.07], pausa: [0.05, 0.09], fator: 1.15 },
-];
-
-function frasePassaro(c: Coletor, t: number) {
-  const e = ESPECIES[Math.floor(Math.random() * ESPECIES.length)];
-  const pan = aleatorio(-0.7, 0.7);
-  const ganho = aleatorio(0.03, 0.09); // alguns mais distantes
-  const base = aleatorio(e.fMin, e.fMax);
-  const total = Math.floor(aleatorio(e.notas[0], e.notas[1] + 1));
-  let tn = t;
-  for (let i = 0; i < total; i++) {
-    const duracao = aleatorio(e.duracao[0], e.duracao[1]);
-    const f0 = base * aleatorio(0.95, 1.05);
-    nota(c, tn, { f0, f1: f0 * e.fator, duracao, ganho, pan, vibrato: aleatorio(50, 150) });
-    tn += duracao + aleatorio(e.pausa[0], e.pausa[1]);
-  }
-}
-
-// ---------- 6. Mar ----------
-interface CamadaOnda {
-  lp: BiquadFilterNode;
-  ganho: GainNode;
-  espuma: GainNode;
-}
-
-function onda(camada: CamadaOnda, t: number, duracao: number) {
-  const crista = t + duracao * 0.45;
-  const fim = t + duracao;
-  const forca = aleatorio(0.7, 1);
-
-  camada.ganho.gain.setValueAtTime(0.02, t);
-  camada.ganho.gain.linearRampToValueAtTime(0.5 * forca, crista);
-  camada.ganho.gain.linearRampToValueAtTime(0.02, fim);
-
-  camada.lp.frequency.setValueAtTime(300, t);
-  camada.lp.frequency.exponentialRampToValueAtTime(1800, crista);
-  camada.lp.frequency.exponentialRampToValueAtTime(300, fim);
-
-  camada.espuma.gain.setValueAtTime(0, t);
-  camada.espuma.gain.linearRampToValueAtTime(0, crista - 1);
-  camada.espuma.gain.linearRampToValueAtTime(0.05 * forca, crista + 0.4);
-  camada.espuma.gain.linearRampToValueAtTime(0, crista + 2.5);
-}
-
 // ---------- Fábricas ----------
 export const FABRICAS: Record<SomId, FabricaSom> = {
   ...FABRICAS_MUSICAIS,
-
-  chuva: fabrica((c) => camadasChuva(c, 1)),
 
   // chuva escura e lenta para dormir: sem chiado agudo, poucas gotas e graves
   // (pingos espaçados, mais graves e macios; fundo abafado, nada agudo para não despertar)
@@ -175,83 +73,19 @@ export const FABRICAS: Record<SomId, FabricaSom> = {
     c.ruido("branco").connect(c.filtro("highpass", 5000)).connect(folhas).connect(c.saida);
   }),
 
-  // cachoeira: massa de água constante e cheia, com brilho leve
-  // (massa de água caindo + respingos e bolhas na base, para não soar só como ruído)
-  cachoeira: fabrica((c) => {
-    c.ruido("marrom").connect(c.filtro("lowpass", 1000)).connect(c.ganho(0.38)).connect(c.saida);
-    const queda = c.ganho(0.16);
-    c.lfo(0.21, 0.04, queda.gain);
-    c.ruido("rosa").connect(c.filtro("lowpass", 3800)).connect(queda).connect(c.saida);
-    borbulhar(c, { nivel: 0.8, densidade: 1.4, grave: 0.8 });
-    // respingos: chuvisco de pingos finos
-    c.processo(0.1, (t) => {
-      c.rajada(t, {
-        duracao: aleatorio(0.003, 0.007),
-        ganho: aleatorio(0.01, 0.03),
-        filtro: "bandpass",
-        freq: aleatorio(2500, 6000),
-        q: 1.4,
-        pan: aleatorio(-0.9, 0.9),
-      });
-      return aleatorio(0.01, 0.03);
-    });
-  }),
-
   // gravações (public/sons)
+  chuva: arquivo("chuva"),
+  mar: arquivo("mar"),
+  rio: arquivo("rio"),
+  cachoeira: arquivo("cachoeira"),
+  passaros: arquivo("passaros"),
+  piano: arquivo("piano"),
+  alfaFoco: arquivo("alfa"),
   trovoada: arquivo("trovoada"),
   lareira: arquivo("lareira"),
   floresta: arquivo("floresta"),
   meditacao: arquivo("meditacao"),
   lofi: arquivo("lofi"),
-
-  passaros: fabrica((c) => {
-    // leito de folhagem/vento bem baixo
-    const leito = c.ganho(0.035);
-    c.lfo(0.05, 0.01, leito.gain);
-    c.ruido("rosa").connect(c.filtro("lowpass", 1500)).connect(leito).connect(c.saida);
-
-    c.processo(0.5, (t) => {
-      frasePassaro(c, t);
-      return aleatorio(1, 4);
-    });
-  }),
-
-  // (correnteza baixa + o borbulhar de verdade: centenas de bolhinhas, como num riacho)
-  rio: fabrica((c) => {
-    c.ruido("marrom").connect(c.filtro("lowpass", 700)).connect(c.ganho(0.26)).connect(c.saida);
-    const corrente = c.ganho(0.05);
-    c.lfo(0.13, 0.02, corrente.gain);
-    c.ruido("rosa").connect(c.filtro("bandpass", 1400, 0.6)).connect(corrente).connect(c.saida);
-    borbulhar(c, { nivel: 1, densidade: 1, grave: 1 });
-  }),
-
-  mar: fabrica((c) => {
-    // fundo grave contínuo
-    c.ruido("marrom").connect(c.filtro("lowpass", 200)).connect(c.ganho(0.08)).connect(c.saida);
-
-    // duas camadas alternadas: ondas consecutivas se sobrepõem sem disputar o mesmo parâmetro
-    const camadas: CamadaOnda[] = [-0.3, 0.3].map((lado) => {
-      const pan = c.pan(lado);
-      pan.connect(c.saida);
-
-      const lp = c.filtro("lowpass", 300);
-      const ganho = c.ganho(0.02);
-      c.ruido("rosa").connect(lp).connect(ganho).connect(pan);
-
-      const espuma = c.ganho(0);
-      c.ruido("branco").connect(c.filtro("highpass", 4000)).connect(espuma).connect(pan);
-
-      return { lp, ganho, espuma };
-    });
-
-    let indice = 0;
-    c.processo(0.05, (t) => {
-      const duracao = aleatorio(9, 13);
-      onda(camadas[indice % 2], t, duracao);
-      indice++;
-      return duracao * 0.75; // a próxima começa antes desta terminar
-    });
-  }),
 
   noite: fabrica((c) => {
     // tudo passa por um passa-baixa final: noite "suave"
