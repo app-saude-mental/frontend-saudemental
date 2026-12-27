@@ -5,6 +5,7 @@ import { BookOpen, Headphones, House, Inbox, LayoutDashboard, ListChecks, Messag
 import { useRegistroAtividade } from "../atividade/useRegistroAtividade";
 import AvisoAtividade from "../components/AvisoAtividade";
 import AjudaAgora from "../components/AjudaAgora";
+import NovidadesV2 from "../components/NovidadesV2";
 import CelebracaoPlano from "../components/CelebracaoPlano";
 import Logo from "../components/Logo";
 import MenuAvatarAdmin from "../components/MenuAvatarAdmin";
@@ -14,6 +15,8 @@ import { useNotificacoes } from "../hooks/useAdmin";
 import { useUsuarioAtual } from "../hooks/usePerfil";
 import { useSinalPendencias } from "../hooks/useSinalPendencias";
 import { nomeDoPlano } from "../utils/plano";
+
+const CHAVE_NOVIDADES = "respire-novidades-v2";
 
 interface Destino {
   to: string;
@@ -67,6 +70,10 @@ export default function AppLayout() {
   const [avisoAceito, setAvisoAceito] = useState("");
   const aceitou = avisoAceito === chaveAviso || localStorage.getItem(chaveAviso) === "1";
   useRegistroAtividade(!ehAdmin && !!usuario && aceitou);
+
+  // novidades da v2: uma vez por aparelho, depois do aviso de privacidade
+  const [novidadesVistas, setNovidadesVistas] = useState(() => localStorage.getItem(CHAVE_NOVIDADES) === "1");
+  const mostrarNovidades = !!usuario && (ehAdmin || aceitou) && !novidadesVistas;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -137,6 +144,14 @@ export default function AppLayout() {
       <Navegacao destinos={destinos} className="barra-inferior" />
       <MiniPlayer />
       {!ehAdmin && <CelebracaoPlano />}
+      {mostrarNovidades && (
+        <NovidadesV2
+          onFechar={() => {
+            localStorage.setItem(CHAVE_NOVIDADES, "1");
+            setNovidadesVistas(true);
+          }}
+        />
+      )}
       {!ehAdmin && usuario && !aceitou && (
         <AvisoAtividade
           key={chaveAviso}

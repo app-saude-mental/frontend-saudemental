@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { EVENTO_NOVA_VERSAO, aplicarNovaVersao, existeNovaVersao } from "../pwa/registrarSW";
 
-// Faixa "Nova versão disponível" quando o service worker baixou uma atualização
+// Faixa "Respire v2: atualização chegou" quando o service worker baixou uma versão nova
 export default function AvisoAtualizacao() {
   const [visivel, setVisivel] = useState(existeNovaVersao);
   const [atualizando, setAtualizando] = useState(false);
@@ -17,7 +17,11 @@ export default function AvisoAtualizacao() {
 
   return (
     <div className="aviso-versao" role="status">
-      <span>Nova versão do Respire disponível.</span>
+      <span>
+        <strong>Respire v2: a atualização chegou!</strong>
+        <br />
+        Novos sons mais realistas e o app mais leve.
+      </span>
       <button
         type="button"
         onClick={() => {

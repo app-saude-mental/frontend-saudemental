@@ -108,8 +108,6 @@ export const FABRICAS_MUSICAIS: Pick<
   | "sinos"
   | "marromProfundo"
   | "deltaSono"
-  | "piano"
-  | "alfaFoco"
   | "fluxo"
   | "ruidoBranco"
   | "ruidoRosa"
@@ -185,37 +183,6 @@ export const FABRICAS_MUSICAIS: Pick<
   }),
 
   // ---------- Concentração ----------
-
-  // piano ambiente: notas suaves e espaçadas da pentatônica, com eco
-  piano: fabrica((c) => {
-    const sala = eco(c, 0.38, 0.4, 0.45);
-    c.processo(0.4, (t) => {
-      const raiz = Math.floor(Math.random() * 6);
-      const notas = Math.random() < 0.25 ? [raiz, raiz + 2] : [raiz]; // às vezes um intervalo
-      notas.forEach((n, i) =>
-        tocarNota(c, sala, t + i * 0.12, {
-          freq: PENTATONICA[Math.min(n, PENTATONICA.length - 1)],
-          parciais: [
-            [1, 1],
-            [2, 0.3],
-            [3, 0.1],
-            [4, 0.05],
-          ],
-          ataque: 0.008,
-          duracao: aleatorio(3, 5),
-          ganho: aleatorio(0.06, 0.1),
-          pan: aleatorio(-0.5, 0.5),
-        }),
-      );
-      return aleatorio(1.4, 3.6);
-    });
-  }),
-
-  // ondas alfa (10 Hz): foco relaxado, com ruído rosa baixo de fundo
-  alfaFoco: fabrica((c) => {
-    binaural(c, 200, 10, 0.08);
-    c.ruido("rosa").connect(c.filtro("lowpass", 3000)).connect(c.ganho(0.1)).connect(c.saida);
-  }),
 
   // atmosfera de foco: acorde aberto e macio + ruído rosa bem baixo
   fluxo: fabrica((c) => {
